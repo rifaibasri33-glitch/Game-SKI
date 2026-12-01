@@ -1,0 +1,3920 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jejak Perang Khandaq — Daarul Mughni International Islamic Campus Cikahuripan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: 'Inter', sans-serif;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #06130e;
+      color: #f8fafc;
+    }
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      touch-action: none;
+    }
+    .glass-panel {
+      background: rgba(8, 26, 20, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+    }
+    .glass-card {
+      background: rgba(15, 42, 33, 0.72);
+      border: 1px solid rgba(110, 231, 183, 0.22);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(6, 19, 14, 0.5);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(16, 185, 129, 0.5);
+      border-radius: 9999px;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 18px rgba(16, 185, 129, 0.45); }
+      50% { transform: scale(1.04); box-shadow: 0 0 28px rgba(52, 211, 153, 0.8); }
+    }
+    .btn-pulse {
+      animation: pulseGlow 2.2s infinite ease-in-out;
+    }
+    input, select {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- Kanvas Utama Dunia 3D -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- ==================== 1. GERBANG IDENTITAS & KUSTOMISASI SANTRI ==================== -->
+  <div id="lobby-overlay" class="fixed inset-0 z-40 flex items-center justify-center p-2 sm:p-4 bg-gradient-to-br from-emerald-950/95 via-slate-950/95 to-teal-950/95 overflow-y-auto">
+    <div class="glass-panel w-full max-w-6xl rounded-3xl p-4 sm:p-6 my-auto border border-emerald-400/30">
+      <!-- Header Identitas Sekolah -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 pb-4 border-b border-emerald-500/20">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold tracking-wide mb-1.5">
+            <span>🕌 OPEN MAP 3D • 50 SANTRI MULTIPLAYER</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">SKI: PERANG KHANDAQ</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-black text-white tracking-tight">
+            Jejak Perang Khandaq
+          </h1>
+          <p class="text-xs sm:text-sm text-emerald-200/85 font-medium">
+            Daarul Mughni International Islamic Campus — Cikahuripan, Klapanunggal • Kawasan Terpadu Modern & Estetik (1.000 × 1.000 m)
+          </p>
+        </div>
+        <div class="flex items-center gap-2 self-start md:self-center">
+          <span id="lobby-online-pill" class="px-3 py-1.5 rounded-2xl bg-emerald-900/70 border border-emerald-400/30 text-xs font-bold text-emerald-200">
+            🟢 Ruang Kelas Aktif (Maks 50 Siswa)
+          </span>
+        </div>
+      </div>
+
+      <!-- Konten 2 Kolom: Preview Karakter 3D & Form Identitas -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 pt-4">
+        <!-- Kolom Kiri: Studio Pratinjau Karakter Roblox 3D -->
+        <div class="lg:col-span-5 flex flex-col">
+          <div class="glass-card rounded-2xl p-3 flex-1 flex flex-col justify-between relative overflow-hidden">
+            <div class="flex items-center justify-between text-xs text-emerald-200/80 font-semibold z-10">
+              <span>👤 Pratinjau Santri 3D (Roblox R6)</span>
+              <span class="text-amber-300">Geser untuk Putar 360°</span>
+            </div>
+            <div class="relative w-full h-64 sm:h-72 my-2 rounded-2xl overflow-hidden bg-gradient-to-b from-emerald-900/40 via-slate-900/60 to-emerald-950/90 border border-emerald-500/20">
+              <canvas id="preview-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+              <div id="preview-badge-name" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-slate-950/80 border border-emerald-400/40 text-xs font-bold text-white whitespace-nowrap">
+                Santri Daarul Mughni
+              </div>
+            </div>
+            <!-- Pilihan Gender Putra / Putri -->
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="btn-gender-putra" class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/30">
+                <span>👦 Santri Putra</span>
+              </button>
+              <button type="button" id="btn-gender-putri" class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 bg-slate-800/90 text-emerald-100 border border-emerald-500/30 hover:bg-slate-700">
+                <span>👧 Santri Putri</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Data Siswa & Kustomisasi Busana -->
+        <div class="lg:col-span-7 flex flex-col justify-between space-y-3 custom-scroll max-h-[68vh] lg:max-h-none overflow-y-auto pr-1">
+          <!-- Input Nama & Kelas -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-emerald-200 mb-1">Nama Lengkap Siswa / Santri *</label>
+              <input id="input-student-name" type="text" maxlength="26" placeholder="Contoh: Ahmad Fauzan"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-emerald-500/40 text-white text-sm font-semibold focus:outline-none focus:border-emerald-400" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-emerald-200 mb-1">Kelas / Kamar Asrama *</label>
+              <input id="input-student-class" type="text" maxlength="20" placeholder="Contoh: VII-A / Al-Farabi"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-emerald-500/40 text-white text-sm font-semibold focus:outline-none focus:border-emerald-400" />
+            </div>
+          </div>
+
+          <!-- Pilihan Warna Kulit -->
+          <div>
+            <label class="block text-xs font-bold text-emerald-200 mb-1.5">Warna Kulit Karakter</label>
+            <div id="skin-options" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Pilihan Busana Pesantren -->
+          <div>
+            <label id="label-uniform" class="block text-xs font-bold text-emerald-200 mb-1.5">Busana Santri Putra (Celana Panjang)</label>
+            <div id="uniform-options" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+          </div>
+
+          <!-- Pilihan Penutup Kepala & Aksesori Tangan -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label id="label-headgear" class="block text-xs font-bold text-emerald-200 mb-1.5">Penutup Kepala</label>
+              <div id="headgear-options" class="grid grid-cols-2 gap-1.5"></div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-emerald-200 mb-1.5">Perlengkapan Tangan</label>
+              <div id="prop-options" class="grid grid-cols-2 gap-1.5"></div>
+            </div>
+          </div>
+
+          <!-- Panduan Singkat & Tombol Masuk -->
+          <div class="pt-2 border-t border-emerald-500/20 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div class="text-[11px] text-emerald-200/80 leading-relaxed">
+              <span class="font-bold text-amber-300">Kontrol:</span> WASD / Panah / Joystick untuk jalan • Shift untuk lari cepat • Spasi lompat • E / Tombol Aksi untuk ambil petunjuk & jawab 5 pos misi Perang Khandaq.
+            </div>
+            <button id="btn-enter-world" type="button" disabled
+              class="px-6 py-3.5 rounded-2xl font-black text-sm sm:text-base bg-emerald-500 text-slate-950 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-emerald-400 transition whitespace-nowrap shadow-xl">
+              🚀 Masuk ke Kampus Pesantren
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. HUD DALAM GAME ==================== -->
+  <div id="game-hud" class="fixed inset-0 z-20 pointer-events-none hidden">
+    <!-- Bar Atas: Identitas Kiri, Kompas Tengah, Utilitas Kanan -->
+    <div class="flex flex-wrap items-start justify-between gap-2 p-2.5 sm:p-4">
+      <!-- Kartu Profil & Progres Siswa -->
+      <div class="glass-panel rounded-2xl p-2.5 sm:p-3 pointer-events-auto flex items-center gap-3 max-w-[270px] sm:max-w-xs">
+        <div id="hud-avatar-badge" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-slate-950 font-black text-base flex items-center justify-center shrink-0 shadow-md">
+          AF
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5">
+            <p id="hud-player-name" class="text-xs sm:text-sm font-extrabold text-white truncate">Santri</p>
+            <span id="hud-player-class" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold shrink-0">VII</span>
+          </div>
+          <div class="flex items-center gap-2 mt-1 text-[11px] font-bold">
+            <span class="text-amber-300">⭐ <span id="hud-score">0</span></span>
+            <span class="text-emerald-300">📜 Misi <span id="hud-mission-count">0</span>/5</span>
+            <span class="text-sky-300">👥 <span id="hud-online-count">1</span>/50</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kompas & Objektif Aktif (Tengah Atas) -->
+      <div class="glass-panel rounded-2xl px-3.5 py-2 pointer-events-auto text-center max-w-md mx-auto order-3 md:order-2 w-full md:w-auto">
+        <div class="flex items-center justify-center gap-2 text-xs font-extrabold text-amber-300">
+          <span id="hud-compass-arrow" class="inline-block text-base transition-transform duration-150">🧭</span>
+          <span id="hud-objective-title">Misi 1/5: Gerbang & Sekretariat Utama</span>
+          <span id="hud-objective-dist" class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 text-[11px]">0 m</span>
+        </div>
+        <p id="hud-objective-desc" class="text-[11px] text-emerald-100/85 mt-0.5 truncate">
+          Cari Gulungan Strategi Khandaq di sekitar Gerbang Utama & Aula Al-Maaliki
+        </p>
+      </div>
+
+      <!-- Tombol Utilitas Kanan Atas -->
+      <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto order-2 md:order-3 ml-auto md:ml-0">
+        <button id="btn-toggle-joystick" type="button" class="glass-panel px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold text-emerald-200 hover:bg-emerald-800/60 transition" title="Tampilkan / Sembunyikan Joystick">
+          🕹️ Joystick
+        </button>
+        <button id="btn-leaderboard" type="button" class="glass-panel px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold text-amber-300 hover:bg-emerald-800/60 transition" title="Papan Peringkat 50 Siswa">
+          🏆 Peringkat
+        </button>
+        <button id="btn-audio" type="button" class="glass-panel px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold text-emerald-200 hover:bg-emerald-800/60 transition" title="Suara Efek">
+          🔊 Suara
+        </button>
+        <button id="btn-fullscreen" type="button" class="glass-panel px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold text-sky-300 hover:bg-emerald-800/60 transition" title="Mode Layar Penuh">
+          ⛶ Layar Penuh
+        </button>
+      </div>
+    </div>
+
+    <!-- Radar Minimap 2D Kampus Daarul Mughni 1000x1000 m -->
+    <div class="fixed right-3 sm:right-4 top-28 sm:top-20 pointer-events-auto">
+      <div class="glass-panel p-2 rounded-2xl flex flex-col items-center">
+        <canvas id="minimap-canvas" width="136" height="136" class="rounded-xl bg-emerald-950/90 border border-emerald-400/30"></canvas>
+        <div class="w-full flex items-center justify-between text-[10px] font-bold text-emerald-200/80 mt-1 px-0.5">
+          <span id="hud-zone-label" class="truncate max-w-[92px]">Alun-Alun Utama</span>
+          <span id="hud-coords" class="text-emerald-400">0, 0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notifikasi -->
+    <div id="toast-box" class="fixed top-24 left-1/2 -translate-x-1/2 z-30 pointer-events-none transition-all duration-300 opacity-0 -translate-y-3">
+      <div id="toast-text" class="px-4 py-2 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow-2xl border border-white/40">
+        Petunjuk ditemukan!
+      </div>
+    </div>
+
+    <!-- Tombol Interaksi Kontekstual Dekat Objek -->
+    <button id="action-prompt" type="button" class="hidden fixed bottom-28 left-1/2 -translate-x-1/2 z-30 pointer-events-auto px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-black text-xs sm:text-sm shadow-2xl border-2 border-white btn-pulse">
+      ✨ Ambil Petunjuk Misi (E / Ketuk)
+    </button>
+
+    <!-- Kontrol Bantu Joystick Virtual 360° (Kiri Bawah) -->
+    <div id="joystick-container" class="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-30 pointer-events-auto flex flex-col items-center">
+      <div id="joystick-base" class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-slate-950/65 border-2 border-emerald-400/50 backdrop-blur-md shadow-2xl touch-none cursor-pointer flex items-center justify-center">
+        <span class="absolute top-1.5 text-[10px] font-black text-emerald-300/70">▲</span>
+        <span class="absolute bottom-1.5 text-[10px] font-black text-emerald-300/70">▼</span>
+        <span class="absolute left-2 text-[10px] font-black text-emerald-300/70">◀</span>
+        <span class="absolute right-2 text-[10px] font-black text-emerald-300/70">▶</span>
+        <div id="joystick-knob" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-emerald-400 to-teal-600 border-2 border-white shadow-lg pointer-events-none transition-transform duration-75"></div>
+      </div>
+      <span class="text-[10px] font-bold text-emerald-200/80 mt-1 bg-slate-950/60 px-2 py-0.5 rounded-full">Joystick Gerak</span>
+    </div>
+
+    <!-- Tombol Aksi Gerak & Chat Cepat (Kanan Bawah) -->
+    <div class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30 pointer-events-auto flex flex-col items-end gap-2">
+      <div class="flex items-center gap-1.5">
+        <button type="button" data-emote="Assalamu'alaikum! 👋" class="emote-btn glass-panel px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-emerald-200 hover:bg-emerald-700/60 transition">👋 Salam</button>
+        <button type="button" data-emote="Semangat belajar! 📖" class="emote-btn glass-panel px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-amber-200 hover:bg-emerald-700/60 transition">📖 Semangat</button>
+        <button type="button" data-emote="Ayo ke pos misi! 🧭" class="emote-btn glass-panel px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-sky-200 hover:bg-emerald-700/60 transition">🧭 Ayo Misi</button>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <button id="btn-mobile-sprint" type="button" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl glass-panel border-2 border-amber-400/50 flex flex-col items-center justify-center text-amber-300 font-black text-xs active:scale-95 transition">
+          <span class="text-lg">⚡</span>
+          <span>LARI</span>
+        </button>
+        <button id="btn-mobile-jump" type="button" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-emerald-500/90 border-2 border-white flex flex-col items-center justify-center text-slate-950 font-black text-xs shadow-xl active:scale-95 transition">
+          <span class="text-lg">⬆️</span>
+          <span>LOMPAT</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. MODAL KUIS POS MISI PERANG KHANDAQ ==================== -->
+  <div id="quiz-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-950/85 backdrop-blur-md">
+    <div class="glass-panel w-full max-w-2xl rounded-3xl p-5 sm:p-7 border border-amber-400/40 max-h-[92vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-emerald-500/20">
+        <div>
+          <span id="quiz-mission-badge" class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-extrabold">
+            POS MISI 1 • PERTANYAAN 1/2
+          </span>
+          <h2 id="quiz-mission-title" class="text-lg sm:text-xl font-black text-white mt-1.5">
+            Latar Belakang & Strategi Parit Khandaq
+          </h2>
+        </div>
+        <div class="text-right">
+          <span class="text-xs text-emerald-300 font-bold">Poin Pos</span>
+          <p class="text-lg font-black text-amber-300">+100</p>
+        </div>
+      </div>
+
+      <div class="my-4">
+        <p id="quiz-question-text" class="text-sm sm:text-base font-bold text-white leading-relaxed">
+          Memuat pertanyaan...
+        </p>
+      </div>
+
+      <div id="quiz-options-list" class="space-y-2.5"></div>
+
+      <div id="quiz-feedback-box" class="hidden mt-4 p-4 rounded-2xl border">
+        <p id="quiz-feedback-title" class="text-sm font-black mb-1"></p>
+        <p id="quiz-feedback-explanation" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+        <button id="btn-quiz-next" type="button" class="mt-3 w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm transition">
+          Lanjutkan ➡️
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. MODAL PAPAN PERINGKAT 50 SISWA ==================== -->
+  <div id="leaderboard-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-950/85 backdrop-blur-md">
+    <div class="glass-panel w-full max-w-xl rounded-3xl p-5 sm:p-6 border border-emerald-400/35 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-emerald-500/20">
+        <div>
+          <h3 class="text-lg sm:text-xl font-black text-white">🏆 Papan Peringkat Santri (Live)</h3>
+          <p class="text-xs text-emerald-200/80">Kapasitas Ruang Kampus: Maksimal 50 Peserta Didik</p>
+        </div>
+        <button id="btn-close-leaderboard" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">
+          ✕ Tutup
+        </button>
+      </div>
+      <div id="leaderboard-list" class="my-3 space-y-2 overflow-y-auto custom-scroll flex-1 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 5. SERTIFIKAT / KARTU BUKTI PENYELESAIAN ==================== -->
+  <div id="certificate-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-950/90 backdrop-blur-md overflow-y-auto">
+    <div class="w-full max-w-xl rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-emerald-950 via-slate-900 to-teal-950 border-2 border-amber-400 shadow-2xl text-center my-auto">
+      <div class="inline-block px-4 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300 text-xs font-black tracking-wider mb-2">
+        🕌 BUKTI PENYELESAIAN EVALUASI SKI
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-black text-white">Alhamdulillah, Semua Misi Tuntas!</h2>
+      <p class="text-xs sm:text-sm text-emerald-200 mt-1">
+        Pondok Pesantren Modern Perpaduan Daarul Mughni Al-Maaliki 1 Cikahuripan
+      </p>
+
+      <div class="my-5 p-4 sm:p-5 rounded-2xl bg-slate-950/75 border border-emerald-400/30 text-left space-y-2.5">
+        <div class="flex justify-between text-xs sm:text-sm border-b border-slate-800 pb-2">
+          <span class="text-slate-400">Nama Peserta Didik</span>
+          <span id="cert-name" class="font-extrabold text-white">-</span>
+        </div>
+        <div class="flex justify-between text-xs sm:text-sm border-b border-slate-800 pb-2">
+          <span class="text-slate-400">Kelas / Asrama</span>
+          <span id="cert-class" class="font-extrabold text-emerald-300">-</span>
+        </div>
+        <div class="flex justify-between text-xs sm:text-sm border-b border-slate-800 pb-2">
+          <span class="text-slate-400">Progres Tantangan</span>
+          <span class="font-extrabold text-amber-300">5 / 5 Pos Misi Selesai</span>
+        </div>
+        <div class="flex justify-between text-xs sm:text-sm border-b border-slate-800 pb-2">
+          <span class="text-slate-400">Jawaban Benar</span>
+          <span id="cert-correct" class="font-extrabold text-sky-300">0 / 11 Soal</span>
+        </div>
+        <div class="flex justify-between text-xs sm:text-sm border-b border-slate-800 pb-2">
+          <span class="text-slate-400">Waktu Selesai</span>
+          <span id="cert-time" class="font-bold text-slate-200">-</span>
+        </div>
+        <div class="flex justify-between items-center pt-1">
+          <span class="text-sm font-bold text-emerald-200">Total Nilai Evaluasi</span>
+          <span id="cert-score" class="text-2xl font-black text-amber-400">100</span>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-amber-200/90 mb-4">
+        📸 Silakan tangkap layar (screenshot) kartu bukti ini untuk dikumpulkan kepada Ustadz/Ustadzah pengampu mata pelajaran SKI.
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button id="btn-cert-explore" type="button" class="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm transition">
+          🌍 Lanjut Jelajah Kampus
+        </button>
+        <button id="btn-cert-leaderboard" type="button" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-emerald-400/30 transition">
+          🏆 Lihat Peringkat Kelas
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      if (window.__KHANDAQ_GAME_RUNNING__) return;
+      window.__KHANDAQ_GAME_RUNNING__ = true;
+
+      // Skala karakter realistis: tinggi ~2,82 m agar proporsional setinggi daun pintu gedung (3,3 m) & lapangan standar dunia nyata
+      const PLAYER_SCALE = 0.6;
+
+      // ==================== A. EFEK SUARA SINTETIS (WEB AUDIO API) ====================
+      const SoundEffects = {
+        ctx: null,
+        muted: false,
+        ensure() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+        },
+        playTone(freq, type, duration, gainVal, slideTo) {
+          if (this.muted) return;
+          try {
+            this.ensure();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type || "sine";
+            osc.frequency.setValueAtTime(freq, now);
+            if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+            gain.gain.setValueAtTime(gainVal || 0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration);
+          } catch (e) {}
+        },
+        step() { this.playTone(135, "triangle", 0.055, 0.03, 85); },
+        jump() { this.playTone(260, "sine", 0.16, 0.08, 520); },
+        collect() {
+          this.playTone(523.25, "triangle", 0.12, 0.1);
+          setTimeout(() => this.playTone(659.25, "triangle", 0.14, 0.1), 80);
+          setTimeout(() => this.playTone(783.99, "triangle", 0.22, 0.12), 160);
+        },
+        correct() {
+          this.playTone(587.33, "sine", 0.12, 0.1);
+          setTimeout(() => this.playTone(880, "sine", 0.24, 0.12), 100);
+        },
+        wrong() {
+          this.playTone(210, "sawtooth", 0.18, 0.08, 145);
+        },
+        missionDone() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+            setTimeout(() => this.playTone(f, "triangle", 0.24, 0.11), idx * 95);
+          });
+        }
+      };
+
+      // ==================== B. DATA KUSTOMISASI & 5 MISI PERANG KHANDAQ ====================
+      const SKIN_TONES = [
+        { id: "fair", name: "Cerah", hex: "#fcd5b5" },
+        { id: "warm", name: "Sawo Cerah", hex: "#eab38f" },
+        { id: "tan", name: "Sawo Matang", hex: "#c88a5d" },
+        { id: "brown", name: "Cokelat Hangat", hex: "#9b623d" }
+      ];
+
+      const UNIFORM_PRESETS = {
+        putra: [
+          { id: "koko_sarung", name: "Koko Putih & Celana Hijau", top: "#f8fafc", bottom: "#065f46", accent: "#d97706", style: "koko" },
+          { id: "gamis_putih", name: "Jubah Putih & Celana Krem", top: "#ffffff", bottom: "#d6d3d1", accent: "#059669", style: "gamis" },
+          { id: "pramuka", name: "Seragam Pramuka Santri", top: "#c29b61", bottom: "#4a3520", accent: "#dc2626", style: "pramuka" },
+          { id: "batik_dm", name: "Batik Khas Daarul Mughni", top: "#047857", bottom: "#1e293b", accent: "#fbbf24", style: "batik" },
+          { id: "koko_navy", name: "Koko Biru Dongker", top: "#1e3a8a", bottom: "#0f172a", accent: "#38bdf8", style: "koko" },
+          { id: "olahraga", name: "Olahraga Pesantren", top: "#059669", bottom: "#111827", accent: "#facc15", style: "sport" }
+        ],
+        putri: [
+          { id: "tunik_putih", name: "Tunik Putih & Rok Hijau", top: "#f8fafc", bottom: "#065f46", accent: "#f59e0b", style: "tunik" },
+          { id: "gamis_sage", name: "Gamis Syar'i Hijau Sage", top: "#10b981", bottom: "#064e3b", accent: "#fde68a", style: "tunik" },
+          { id: "pramuka_pi", name: "Pramuka Santri Putri", top: "#c29b61", bottom: "#4a3520", accent: "#dc2626", style: "pramuka" },
+          { id: "batik_pi", name: "Batik Putri Daarul Mughni", top: "#0f766e", bottom: "#1e293b", accent: "#fbbf24", style: "batik" },
+          { id: "gamis_navy", name: "Tunik Biru Dongker", top: "#1e3a8a", bottom: "#0f172a", accent: "#93c5fd", style: "tunik" },
+          { id: "olahraga_pi", name: "Olahraga Santri Putri", top: "#0d9488", bottom: "#111827", accent: "#facc15", style: "sport" }
+        ]
+      };
+
+      const HEADGEAR_PRESETS = {
+        putra: [
+          { id: "peci_hitam", name: "Peci Hitam", color: "#111827" },
+          { id: "peci_putih", name: "Peci Haji Putih", color: "#f8fafc" },
+          { id: "sorban_lilit", name: "Sorban Lilit", color: "#ecfdf5" },
+          { id: "topi_pramuka", name: "Baret Cokelat", color: "#5c3a21" }
+        ],
+        putri: [
+          { id: "jilbab_putih", name: "Kerudung Putih", color: "#f8fafc" },
+          { id: "jilbab_hijau", name: "Kerudung Hijau", color: "#065f46" },
+          { id: "jilbab_krem", name: "Kerudung Krem", color: "#fef3c7" },
+          { id: "jilbab_cokelat", name: "Kerudung Pramuka", color: "#5c3a21" }
+        ]
+      };
+
+      const HAND_PROPS = [
+        { id: "kitab", name: "📖 Kitab Sirah" },
+        { id: "tasbih", name: "📿 Tasbih Kayu" },
+        { id: "lentera", name: "🏮 Lentera Ilmu" },
+        { id: "tongkat", name: "🦯 Tongkat Pandu" }
+      ];
+
+      // 5 Misi Berurutan Perang Khandaq (Total 11 Soal)
+      const MISSIONS_DATA = [
+        {
+          id: 1,
+          title: "Misi 1: Sebab & Koalisi Pasukan Ahzab",
+          zone: "Gerbang Utama & Aula Al-Maaliki",
+          itemName: "Gulungan Surat Bani Nadhir",
+          itemHint: "Cari Gulungan Surat di depan Aula Utama & Gerbang Selatan",
+          itemPos: { x: 0, z: -265 },
+          quizPos: { x: 24, z: -288 },
+          questions: [
+            {
+              q: "Mengapa Perang Khandaq yang terjadi pada bulan Syawal tahun 5 Hijriah juga dikenal dengan nama Perang Ahzab?",
+              options: [
+                { text: "Karena kaum Muslimin menghadapi pasukan sekutu (gabungan berbagai kabilah Quraisy, Ghathafan, dan Yahudi)", isCorrect: true },
+                { text: "Karena peperangan berlangsung di lembah bukit Ahzab sebelah selatan Makkah", isCorrect: false },
+                { text: "Karena pasukan Madinah dipimpin langsung oleh panglima bernama Ahzab bin Amr", isCorrect: false },
+                { text: "Karena gencatan senjata ditandatangani selama lima tahun berturut-turut", isCorrect: false }
+              ],
+              explanation: "Kata 'Ahzab' berarti golongan-golongan bersekutu. Sekitar 10.000 pasukan gabungan Quraisy, Ghathafan, Bani Sulaim, dan Bani Asad mengepung Madinah atas hasutan tokoh Yahudi Bani Nadhir."
+            },
+            {
+              q: "Siapakah kelompok yang berperan aktif menghasut kabilah Quraisy dan Ghathafan agar bersatu menyerang Madinah?",
+              options: [
+                { text: "Para pemuka Yahudi Bani Nadhir seperti Huyay bin Akhtab", isCorrect: true },
+                { text: "Utusan Kekaisaran Romawi Timur dari wilayah Syam", isCorrect: false },
+                { text: "Penduduk kabilah Khuza'ah yang bersekutu dengan Madinah", isCorrect: false },
+                { text: "Kafilah dagang dari Habasyah (Ethiopia)", isCorrect: false }
+              ],
+              explanation: "Tokoh-tokoh Bani Nadhir yang sebelumnya diusir karena mengkhianati perjanjian mendatangi Makkah dan Najd untuk menggalang koalisi besar melawan Rasulullah SAW."
+            }
+          ]
+        },
+        {
+          id: 2,
+          title: "Misi 2: Musyawarah & Ide Parit Salman Al-Farisi",
+          zone: "Masjid Jami' Daarul Mughni",
+          itemName: "Peta Topografi Madinah",
+          itemHint: "Ambil Peta Topografi Madinah di pelataran Masjid Jami'",
+          itemPos: { x: 0, z: 245 },
+          quizPos: { x: -48, z: 255 },
+          questions: [
+            {
+              q: "Siapakah sahabat Rasulullah SAW yang mengusulkan strategi penggalian parit (Khandaq) di sisi utara Madinah?",
+              options: [
+                { text: "Salman Al-Farisi radhiyallahu 'anhu", isCorrect: true },
+                { text: "Khalid bin Walid radhiyallahu 'anhu", isCorrect: false },
+                { text: "Sa'ad bin Mu'adz radhiyallahu 'anhu", isCorrect: false },
+                { text: "Amr bin Ash radhiyallahu 'anhu", isCorrect: false }
+              ],
+              explanation: "Salman Al-Farisi mengusulkan strategi pertahanan Persia berupa penggalian parit lebar di sisi utara Madinah yang terbuka, sementara sisi lain terlindungi bukit batu (Harrat) dan kebun kurma rapat."
+            },
+            {
+              q: "Bagaimana pembagian kerja penggalian parit yang ditetapkan Rasulullah SAW kepada para sahabat?",
+              options: [
+                { text: "Setiap 10 orang sahabat mendapat bagian menggali sepanjang 40 hasta secara bergotong royong", isCorrect: true },
+                { text: "Hanya kaum Anshar yang menggali sedangkan kaum Muhajirin berjaga di masjid", isCorrect: false },
+                { text: "Penggalian diserahkan sepenuhnya kepada pekerja bayaran dari luar Madinah", isCorrect: false },
+                { text: "Parit digali mengelilingi seluruh penjuru kota Makkah dalam waktu satu malam", isCorrect: false }
+              ],
+              explanation: "Rasulullah SAW membagi setiap 10 sahabat untuk menggali 40 hasta dan beliau sendiri turut mengangkat tanah serta memecahkan batu besar bersama para sahabat."
+            }
+          ]
+        },
+        {
+          id: 3,
+          title: "Misi 3: Penggalian Parit & Mukjizat Keteladanan",
+          zone: "Zona Simulasi Parit Khandaq Timur Laut",
+          itemName: "Beliung Pemecah Batu Khandaq",
+          itemHint: "Temukan Beliung Pemecah Batu di Zona Simulasi Parit Timur Laut",
+          itemPos: { x: 255, z: 225 },
+          quizPos: { x: 295, z: 215 },
+          questions: [
+            {
+              q: "Peristiwa menakjubkan apa yang terjadi saat Rasulullah SAW memukul batu keras di dasar parit dengan beliung?",
+              options: [
+                { text: "Memancar kilatan cahaya yang mengabarkan terbukanya negeri Syam, Persia, dan Yaman bagi Islam", isCorrect: true },
+                { text: "Batu tersebut berubah menjadi emas murni untuk membiayai logistik pasukan", isCorrect: false },
+                { text: "Muncul sungai besar yang menenggelamkan seluruh perkemahan Quraisy seketika", isCorrect: false },
+                { text: "Batu itu terbang melintasi gunung Uhud menuju perbatasan Tabuk", isCorrect: false }
+              ],
+              explanation: "Tiga pukulan beliung Rasulullah SAW memancarkan cahaya yang menjadi kabar gembira futuhat (pembebasan) Syam, Persia, dan Yaman di tengah kondisi kelaparan dan kepungan musuh."
+            },
+            {
+              q: "Siapakah sahabat yang mengundang Rasulullah SAW beserta seluruh pasukan penggalian parit untuk menikmati jamuan makanan yang diberkahi?",
+              options: [
+                { text: "Jabir bin Abdullah radhiyallahu 'anhu", isCorrect: true },
+                { text: "Bilal bin Rabah radhiyallahu 'anhu", isCorrect: false },
+                { text: "Zaid bin Tsabit radhiyallahu 'anhu", isCorrect: false },
+                { text: "Abu Hurairah radhiyallahu 'anhu", isCorrect: false }
+              ],
+              explanation: "Jabir bin Abdullah melihat Rasulullah SAW sangat lapar lalu mengundang beliau; atas doa dan berkah Rasulullah SAW, makanan yang semula hanya cukup untuk beberapa orang mencukupi seluruh penggali parit."
+            }
+          ]
+        },
+        {
+          id: 4,
+          title: "Misi 4: Pengepungan & Diplomasi Nu'aim bin Mas'ud",
+          zone: "Perpustakaan Pusat & Gedung Tahfidz Barat",
+          itemName: "Sandi Diplomasi Nu'aim",
+          itemHint: "Ambil Sandi Diplomasi di depan Perpustakaan Pusat (Sektor Barat)",
+          itemPos: { x: -246, z: 48 },
+          quizPos: { x: -246, z: -48 },
+          questions: [
+            {
+              q: "Apa peran strategis Nu'aim bin Mas'ud radhiyallahu 'anhu dalam memecah belah koalisi Ahzab?",
+              options: [
+                { text: "Melakukan diplomasi cerdas yang menimbulkan saling curiga antara Bani Quraizhah dan koalisi Quraisy-Ghathafan", isCorrect: true },
+                { text: "Menyerang sendirian ke tenda utama Abu Sufyan di tengah siang hari", isCorrect: false },
+                { text: "Menutup seluruh sumur air di wilayah Hijaz sebelum pasukan datang", isCorrect: false },
+                { text: "Membawa pasukan bantuan sebanyak 20.000 prajurit berkuda dari Mesir", isCorrect: false }
+              ],
+              explanation: "Nu'aim bin Mas'ud yang baru masuk Islam secara diam-diam memanfaatkan kepercayaan kedua belah pihak untuk menanamkan keraguan sehingga Bani Quraizhah meminta sandera dan Quraisy menolak memberikannya."
+            },
+            {
+              q: "Bagaimana sikap pengkhianatan Bani Quraizhah yang membahayakan pertahanan kaum Muslimin dari dalam Madinah?",
+              options: [
+                { text: "Membatalkan perjanjian damai Piagam Madinah secara sepihak dan bersekongkol dengan pasukan Ahzab", isCorrect: true },
+                { text: "Menolak berdagang kurma dengan penduduk Madinah selama musim panas", isCorrect: false },
+                { text: "Memindahkan seluruh harta benda mereka ke wilayah Thaif", isCorrect: false },
+                { text: "Mengirim surat permintaan damai kepada seluruh sahabat Muhajirin", isCorrect: false }
+              ],
+              explanation: "Atas bujukan Huyay bin Akhtab, Bani Quraizhah melanggar perjanjian damai di saat kaum Muslimin sedang menghadapi pengepungan di garis depan parit."
+            },
+            {
+              q: "Siapakah ksatria berkuda Quraisy yang berhasil melompati bagian parit sempit lalu dikalahkan oleh Ali bin Abi Thalib?",
+              options: [
+                { text: "Amr bin Abdi Wudd", isCorrect: true },
+                { text: "Ikrimah bin Abu Jahal", isCorrect: false },
+                { text: "Safwan bin Umayyah", isCorrect: false },
+                { text: "Suhail bin Amr", isCorrect: false }
+              ],
+              explanation: "Amr bin Abdi Wudd menantang duel dan berhasil dikalahkan oleh keberanian Ali bin Abi Thalib radhiyallahu 'anhu, sehingga mental pasukan berkuda Quraisy runtuh."
+            }
+          ]
+        },
+        {
+          id: 5,
+          title: "Misi 5: Pertolongan Allah & Ibrah Perang Khandaq",
+          zone: "Gedung Madrasah MTs/MA & Kompleks Olahraga Timur",
+          itemName: "Panji Kemenangan & Ibrah",
+          itemHint: "Ambil Panji Ibrah di depan Gedung Madrasah MTs/MA (Sektor Timur)",
+          itemPos: { x: 246, z: -38 },
+          quizPos: { x: 246, z: -135 },
+          questions: [
+            {
+              q: "Pertolongan Allah SWT apa yang mengakhiri pengepungan pasukan Ahzab setelah hampir satu bulan bertahan?",
+              options: [
+                { text: "Angin topan kencang dan hawa sangat dingin yang memorak-porandakan tenda, periuk, dan api perkemahan musuh", isCorrect: true },
+                { text: "Hujan meteor yang menghancurkan seluruh tembok kota Makkah", isCorrect: false },
+                { text: "Gempa bumi lokal yang hanya merobohkan benteng Bani Nadhir", isCorrect: false },
+                { text: "Pasukan gajah dari negeri Yaman yang menyerang barisan belakang Quraisy", isCorrect: false }
+              ],
+              explanation: "Allah SWT mengirimkan angin badai dahsyat dan bala tentara malaikat (QS. Al-Ahzab: 9) hingga Abu Sufyan memerintahkan pasukan koalisi mundur kembali ke negeri masing-masing."
+            },
+            {
+              q: "Apa hikmah utama dari Perang Khandaq yang paling relevan diterapkan oleh santri dan pelajar masa kini?",
+              options: [
+                { text: "Pentingnya musyawarah terbuka, inovasi strategi, kerja sama tim, dan tawakal kepada Allah saat menghadapi rintangan", isCorrect: true },
+                { text: "Menghindari kerja sama dengan teman yang berasal dari daerah berbeda", isCorrect: false },
+                { text: "Hanya mengandalkan kekuatan fisik tanpa perlu perencanaan matang", isCorrect: false },
+                { text: "Menyerah apabila menghadapi ujian berat dengan jumlah pesaing banyak", isCorrect: false }
+              ],
+              explanation: "Perang Khandaq mengajarkan bahwa kolaborasi, keterbukaan terhadap ide kreatif (seperti usulan Salman Al-Farisi), kedisiplinan, dan doa tawakal mampu mengatasi krisis tersulit."
+            }
+          ]
+        }
+      ];
+
+      // ==================== C. STATE APLIKASI ====================
+      const state = {
+        started: false,
+        name: "",
+        studentClass: "",
+        gender: "putra",
+        skinHex: SKIN_TONES[1].hex,
+        uniformId: "koko_sarung",
+        headgearId: "peci_hitam",
+        propId: "kitab",
+        score: 0,
+        correctAnswers: 0,
+        currentMissionIdx: 0,
+        itemCollectedForCurrent: false,
+        completedMissions: [false, false, false, false, false],
+        playerPos: new THREE.Vector3(0, 0, -210),
+        playerYaw: 0,
+        velY: 0,
+        isGrounded: true,
+        walkCycle: 0,
+        cameraYaw: 0,
+        cameraPitch: 0.28,
+        cameraDist: 10.5,
+        isSprint: false,
+        joystickVec: { x: 0, y: 0 },
+        keys: {},
+        activeQuiz: null,
+        remotePlayers: new Map(),
+        localId: "santri_" + Math.random().toString(36).slice(2, 9),
+        emoteText: "",
+        emoteUntil: 0,
+        finishedAll: false
+      };
+
+      // ==================== D. GENERATOR TEKSTUR WAJAH & BUSANA ROBLOX R6 ====================
+      function createRobloxFaceTexture(gender, skinHex) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1024;
+        canvas.height = 1024;
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = skinHex;
+        ctx.fillRect(0, 0, 1024, 1024);
+
+        const isFemale = gender === "putri";
+        const cx = 512;
+        const cy = 515;
+
+        const cheekGradL = ctx.createRadialGradient(cx - 88, cy + 48, 4, cx - 88, cy + 48, 46);
+        cheekGradL.addColorStop(0, isFemale ? "rgba(244, 114, 182, 0.34)" : "rgba(239, 120, 95, 0.2)");
+        cheekGradL.addColorStop(1, "rgba(244, 114, 182, 0)");
+        ctx.fillStyle = cheekGradL;
+        ctx.beginPath();
+        ctx.arc(cx - 88, cy + 48, 46, 0, Math.PI * 2);
+        ctx.fill();
+
+        const cheekGradR = ctx.createRadialGradient(cx + 88, cy + 48, 4, cx + 88, cy + 48, 46);
+        cheekGradR.addColorStop(0, isFemale ? "rgba(244, 114, 182, 0.34)" : "rgba(239, 120, 95, 0.2)");
+        cheekGradR.addColorStop(1, "rgba(244, 114, 182, 0)");
+        ctx.fillStyle = cheekGradR;
+        ctx.beginPath();
+        ctx.arc(cx + 88, cy + 48, 46, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#1e1b18";
+        [-1, 1].forEach((dir) => {
+          ctx.save();
+          ctx.translate(cx + dir * 58, cy - 62);
+          ctx.rotate(dir * (isFemale ? -0.07 : -0.11));
+          ctx.beginPath();
+          if (isFemale) {
+            ctx.moveTo(-34, 4);
+            ctx.quadraticCurveTo(0, -10, 34, 2);
+            ctx.quadraticCurveTo(0, -2, -34, 9);
+          } else {
+            ctx.moveTo(-36, 6);
+            ctx.lineTo(36, -3);
+            ctx.lineTo(34, 7);
+            ctx.lineTo(-36, 14);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        });
+
+        [-1, 1].forEach((dir) => {
+          const ex = cx + dir * 58;
+          const ey = cy - 16;
+
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.ellipse(ex, ey, 27, 32, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          const irisGrad = ctx.createRadialGradient(ex, ey - 4, 4, ex, ey, 22);
+          irisGrad.addColorStop(0, "#3b2314");
+          irisGrad.addColorStop(0.7, "#1c1917");
+          irisGrad.addColorStop(1, "#09090b");
+          ctx.fillStyle = irisGrad;
+          ctx.beginPath();
+          ctx.ellipse(ex, ey, 19, 24, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#000000";
+          ctx.beginPath();
+          ctx.arc(ex, ey + 1, 9, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = "#111827";
+          ctx.lineWidth = isFemale ? 6 : 5;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.arc(ex, ey, 28, Math.PI * 1.12, Math.PI * 1.88);
+          ctx.stroke();
+
+          if (isFemale) {
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(ex + dir * 24, ey - 12);
+            ctx.lineTo(ex + dir * 35, ey - 20);
+            ctx.moveTo(ex + dir * 27, ey - 3);
+            ctx.lineTo(ex + dir * 37, ey - 8);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(ex - 7, ey - 9, 6.5, 0, Math.PI * 2);
+          ctx.arc(ex + 7, ey + 7, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.strokeStyle = "rgba(87, 53, 35, 0.42)";
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(cx - 4, cy + 8);
+        ctx.quadraticCurveTo(cx - 7, cy + 26, cx + 2, cy + 29);
+        ctx.stroke();
+
+        if (isFemale) {
+          ctx.fillStyle = "#9f1239";
+          ctx.beginPath();
+          ctx.moveTo(cx - 42, cy + 56);
+          ctx.quadraticCurveTo(cx, cy + 63, cx + 42, cy + 56);
+          ctx.quadraticCurveTo(cx + 34, cy + 92, cx, cy + 92);
+          ctx.quadraticCurveTo(cx - 34, cy + 92, cx - 42, cy + 56);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.moveTo(cx - 34, cy + 59);
+          ctx.quadraticCurveTo(cx, cy + 64, cx + 34, cy + 59);
+          ctx.lineTo(cx + 28, cy + 71);
+          ctx.quadraticCurveTo(cx, cy + 74, cx - 28, cy + 71);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = "#be185d";
+          ctx.lineWidth = 4.5;
+          ctx.beginPath();
+          ctx.moveTo(cx - 42, cy + 56);
+          ctx.quadraticCurveTo(cx, cy + 96, cx + 42, cy + 56);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = "#7f1d1d";
+          ctx.beginPath();
+          ctx.moveTo(cx - 44, cy + 58);
+          ctx.quadraticCurveTo(cx, cy + 64, cx + 44, cy + 58);
+          ctx.quadraticCurveTo(cx + 34, cy + 90, cx, cy + 90);
+          ctx.quadraticCurveTo(cx - 34, cy + 90, cx - 44, cy + 58);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = "#f8fafc";
+          ctx.beginPath();
+          ctx.moveTo(cx - 35, cy + 61);
+          ctx.quadraticCurveTo(cx, cy + 65, cx + 35, cy + 61);
+          ctx.lineTo(cx + 29, cy + 72);
+          ctx.quadraticCurveTo(cx, cy + 75, cx - 29, cy + 72);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = "#451a03";
+          ctx.lineWidth = 4.5;
+          ctx.beginPath();
+          ctx.moveTo(cx - 44, cy + 58);
+          ctx.quadraticCurveTo(cx, cy + 94, cx + 44, cy + 58);
+          ctx.stroke();
+        }
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      function createTorsoTexture(uniform, gender) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = uniform.top;
+        ctx.fillRect(0, 0, 512, 512);
+
+        if (uniform.style === "batik") {
+          ctx.fillStyle = "rgba(251, 191, 36, 0.22)";
+          for (let y = 24; y < 512; y += 56) {
+            for (let x = 24; x < 512; x += 56) {
+              ctx.beginPath();
+              ctx.arc(x, y, 16, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.strokeStyle = "rgba(255,255,255,0.22)";
+              ctx.lineWidth = 2;
+              ctx.strokeRect(x - 18, y - 18, 36, 36);
+            }
+          }
+        }
+
+        if (uniform.style === "sport") {
+          ctx.fillStyle = uniform.accent;
+          ctx.fillRect(46, 0, 24, 512);
+          ctx.fillRect(442, 0, 24, 512);
+        }
+
+        ctx.fillStyle = "rgba(15, 23, 42, 0.14)";
+        ctx.fillRect(242, 32, 28, 330);
+
+        ctx.strokeStyle = uniform.accent;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(190, 12);
+        ctx.lineTo(256, 74);
+        ctx.lineTo(322, 12);
+        ctx.stroke();
+
+        ctx.fillStyle = uniform.accent;
+        [105, 165, 225, 285].forEach((by) => {
+          ctx.beginPath();
+          ctx.arc(256, by, 7, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        if (uniform.style === "pramuka") {
+          ctx.fillStyle = "#dc2626";
+          ctx.beginPath();
+          ctx.moveTo(175, 10);
+          ctx.lineTo(337, 10);
+          ctx.lineTo(256, 195);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 10;
+          ctx.beginPath();
+          ctx.moveTo(192, 16);
+          ctx.lineTo(256, 175);
+          ctx.lineTo(320, 16);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = "rgba(0,0,0,0.08)";
+        ctx.fillRect(320, 130, 84, 96);
+        ctx.strokeStyle = uniform.accent;
+        ctx.lineWidth = 4;
+        ctx.strokeRect(320, 130, 84, 96);
+
+        ctx.fillStyle = "#065f46";
+        ctx.beginPath();
+        ctx.moveTo(344, 148);
+        ctx.lineTo(380, 148);
+        ctx.lineTo(380, 182);
+        ctx.lineTo(362, 198);
+        ctx.lineTo(344, 182);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = "#111827";
+        ctx.fillRect(0, 456, 512, 56);
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillRect(228, 462, 56, 44);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      function createTrousersTexture(uniform, gender) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = uniform.bottom;
+        ctx.fillRect(0, 0, 512, 512);
+
+        if (gender === "putra") {
+          ctx.fillStyle = "rgba(255,255,255,0.09)";
+          ctx.fillRect(250, 20, 12, 430);
+          ctx.strokeStyle = "rgba(0,0,0,0.28)";
+          ctx.lineWidth = 4;
+          ctx.strokeRect(36, 20, 440, 430);
+
+          if (uniform.style === "sport") {
+            ctx.fillStyle = uniform.accent;
+            ctx.fillRect(24, 0, 26, 460);
+            ctx.fillRect(462, 0, 26, 460);
+          }
+        } else {
+          ctx.strokeStyle = "rgba(0,0,0,0.22)";
+          ctx.lineWidth = 5;
+          for (let x = 64; x < 512; x += 64) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, 460);
+            ctx.stroke();
+          }
+        }
+
+        ctx.fillStyle = "#09090b";
+        ctx.fillRect(0, 445, 512, 67);
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(0, 440, 512, 10);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      function buildSantriNameplateTexture(name, studentClass, missionNum, emote) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 512;
+        canvas.height = 148;
+        const ctx = canvas.getContext("2d");
+
+        if (emote) {
+          ctx.fillStyle = "rgba(251, 191, 36, 0.96)";
+          ctx.beginPath();
+          ctx.roundRect(76, 4, 360, 44, 22);
+          ctx.fill();
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "800 21px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(emote, 256, 33);
+        }
+
+        ctx.fillStyle = "rgba(6, 24, 18, 0.86)";
+        ctx.beginPath();
+        ctx.roundRect(36, 56, 440, 82, 24);
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#34d399";
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 26px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(name || "Santri", 256, 92);
+
+        ctx.fillStyle = "#6ee7b7";
+        ctx.font = "700 20px Inter, sans-serif";
+        ctx.fillText(`${studentClass || "Kelas"} • Misi ${missionNum}/5`, 256, 122);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      function buildDetailedSantriAvatar(cfg) {
+        const root = new THREE.Group();
+        const isFemale = cfg.gender === "putri";
+        const uniformList = UNIFORM_PRESETS[cfg.gender] || UNIFORM_PRESETS.putra;
+        const uniform = uniformList.find((u) => u.id === cfg.uniformId) || uniformList[0];
+        const headList = HEADGEAR_PRESETS[cfg.gender] || HEADGEAR_PRESETS.putra;
+        const headgear = headList.find((h) => h.id === cfg.headgearId) || headList[0];
+
+        const skinMat = new THREE.MeshStandardMaterial({ color: cfg.skinHex, roughness: 0.55 });
+        const faceTex = createRobloxFaceTexture(cfg.gender, cfg.skinHex);
+        const faceMat = new THREE.MeshStandardMaterial({ map: faceTex, roughness: 0.5 });
+        const torsoTex = createTorsoTexture(uniform, cfg.gender);
+        const torsoFrontMat = new THREE.MeshStandardMaterial({ map: torsoTex, roughness: 0.6 });
+        const torsoSideMat = new THREE.MeshStandardMaterial({ color: uniform.top, roughness: 0.6 });
+        const legTex = createTrousersTexture(uniform, cfg.gender);
+        const legFrontMat = new THREE.MeshStandardMaterial({ map: legTex, roughness: 0.65 });
+        const legSideMat = new THREE.MeshStandardMaterial({ color: uniform.bottom, roughness: 0.65 });
+        const sleeveMat = new THREE.MeshStandardMaterial({ color: uniform.top, roughness: 0.6 });
+
+        const torsoMaterials = [
+          torsoSideMat,
+          torsoSideMat,
+          torsoSideMat,
+          torsoSideMat,
+          torsoFrontMat,
+          torsoSideMat
+        ];
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.85, 0.82), torsoMaterials);
+        torso.position.y = 2.52;
+        torso.castShadow = true;
+        root.add(torso);
+
+        if (isFemale) {
+          const tunicSkirt = new THREE.Mesh(
+            new THREE.BoxGeometry(1.56, 0.58, 0.88),
+            new THREE.MeshStandardMaterial({ color: uniform.top, roughness: 0.6 })
+          );
+          tunicSkirt.position.y = 1.62;
+          tunicSkirt.castShadow = true;
+          root.add(tunicSkirt);
+        }
+
+        const headGroup = new THREE.Group();
+        headGroup.position.y = 4.02;
+
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.3, 16), skinMat);
+        neck.position.y = -0.45;
+        headGroup.add(neck);
+
+        const headMain = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.62, 0.62, 1.02, 32),
+          [faceMat, skinMat, skinMat]
+        );
+        headMain.rotation.y = Math.PI;
+        headMain.castShadow = true;
+        headGroup.add(headMain);
+
+        const headCapTop = new THREE.Mesh(new THREE.SphereGeometry(0.62, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), skinMat);
+        headCapTop.scale.set(1, 0.25, 1);
+        headCapTop.position.y = 0.51;
+        headGroup.add(headCapTop);
+
+        const hgMat = new THREE.MeshStandardMaterial({ color: headgear.color, roughness: 0.55 });
+        if (!isFemale) {
+          if (headgear.id === "sorban_lilit") {
+            const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.65, 0.44, 24), hgMat);
+            cap.position.y = 0.48;
+            const ring1 = new THREE.Mesh(new THREE.TorusGeometry(0.64, 0.13, 12, 24), hgMat);
+            ring1.rotation.x = Math.PI / 2;
+            ring1.position.y = 0.42;
+            const tail = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.85, 0.12), hgMat);
+            tail.position.set(0.56, 0.05, -0.22);
+            headGroup.add(cap, ring1, tail);
+          } else if (headgear.id === "topi_pramuka") {
+            const beret = new THREE.Mesh(new THREE.SphereGeometry(0.68, 24, 16), hgMat);
+            beret.scale.set(1.06, 0.42, 1.06);
+            beret.position.set(0.08, 0.56, 0);
+            beret.rotation.z = -0.18;
+            const emblem = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.06), new THREE.MeshStandardMaterial({ color: "#fbbf24" }));
+            emblem.position.set(-0.22, 0.54, 0.62);
+            headGroup.add(beret, emblem);
+          } else {
+            const peci = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.65, 0.46, 28), hgMat);
+            peci.position.y = 0.52;
+            peci.castShadow = true;
+            headGroup.add(peci);
+          }
+        } else {
+          const innerMat = new THREE.MeshStandardMaterial({ color: "#e2e8f0", roughness: 0.6 });
+          const innerCiput = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.635, 0.635, 0.34, 28, 1, true, Math.PI * 0.44, Math.PI * 1.12),
+            innerMat
+          );
+          innerCiput.position.y = 0.36;
+
+          const dome = new THREE.Mesh(new THREE.SphereGeometry(0.69, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.56), hgMat);
+          dome.position.y = 0.24;
+          dome.castShadow = true;
+
+          const sideBackVeil = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.68, 0.74, 1.14, 32, 1, true, Math.PI * 0.44, Math.PI * 1.12),
+            hgMat
+          );
+          sideBackVeil.position.y = -0.02;
+          sideBackVeil.castShadow = true;
+
+          const foreheadPet = new THREE.Mesh(
+            new THREE.TorusGeometry(0.65, 0.065, 10, 24, Math.PI * 0.92),
+            hgMat
+          );
+          foreheadPet.position.set(0, 0.36, 0.14);
+          foreheadPet.rotation.set(0.28, 0, Math.PI * 0.04);
+
+          const chinWrap = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.68, 0.34, 24), hgMat);
+          chinWrap.position.set(0, -0.52, -0.02);
+
+          const brooch = new THREE.Mesh(
+            new THREE.SphereGeometry(0.065, 12, 12),
+            new THREE.MeshStandardMaterial({ color: "#fbbf24", metalness: 0.6, roughness: 0.25 })
+          );
+          brooch.position.set(0, -0.54, 0.62);
+
+          headGroup.add(innerCiput, dome, sideBackVeil, foreheadPet, chinWrap, brooch);
+
+          const khimarFront = new THREE.Mesh(new THREE.BoxGeometry(1.58, 1.15, 0.22), hgMat);
+          khimarFront.position.set(0, 2.95, 0.42);
+          khimarFront.rotation.x = -0.08;
+          khimarFront.castShadow = true;
+
+          const khimarBack = new THREE.Mesh(new THREE.BoxGeometry(1.62, 1.45, 0.24), hgMat);
+          khimarBack.position.set(0, 2.82, -0.44);
+          khimarBack.rotation.x = 0.08;
+          khimarBack.castShadow = true;
+
+          root.add(khimarFront, khimarBack);
+        }
+
+        root.add(headGroup);
+
+        function createArm(sideSign) {
+          const pivot = new THREE.Group();
+          pivot.position.set(sideSign * 1.08, 3.35, 0);
+          const upper = new THREE.Mesh(new THREE.BoxGeometry(0.58, 1.25, 0.62), sleeveMat);
+          upper.position.y = -0.55;
+          upper.castShadow = true;
+          const hand = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.48, 0.56), skinMat);
+          hand.position.y = -1.42;
+          hand.castShadow = true;
+          pivot.add(upper, hand);
+          return pivot;
+        }
+        const leftArm = createArm(-1);
+        const rightArm = createArm(1);
+
+        const propGroup = new THREE.Group();
+        propGroup.position.set(0, -1.52, 0.28);
+        if (cfg.propId === "kitab") {
+          const bookCover = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.14, 0.72), new THREE.MeshStandardMaterial({ color: "#065f46" }));
+          const bookPages = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.11, 0.66), new THREE.MeshStandardMaterial({ color: "#fef3c7" }));
+          propGroup.add(bookCover, bookPages);
+        } else if (cfg.propId === "tasbih") {
+          const beads = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.04, 8, 18), new THREE.MeshStandardMaterial({ color: "#92400e" }));
+          beads.rotation.y = Math.PI / 2;
+          propGroup.add(beads);
+        } else if (cfg.propId === "lentera") {
+          const frame = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.48, 8), new THREE.MeshStandardMaterial({ color: "#d97706", metalness: 0.5 }));
+          const glow = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), new THREE.MeshBasicMaterial({ color: "#fef08a" }));
+          propGroup.add(frame, glow);
+        } else if (cfg.propId === "tongkat") {
+          const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 3.2, 10), new THREE.MeshStandardMaterial({ color: "#78350f" }));
+          staff.position.set(0, 0.2, 0.18);
+          propGroup.add(staff);
+        }
+        rightArm.add(propGroup);
+        root.add(leftArm, rightArm);
+
+        const legMaterials = [legSideMat, legSideMat, legSideMat, legSideMat, legFrontMat, legSideMat];
+        function createLeg(sideSign) {
+          const pivot = new THREE.Group();
+          pivot.position.set(sideSign * 0.39, 1.58, 0);
+          const legMesh = new THREE.Mesh(new THREE.BoxGeometry(0.68, 1.58, 0.76), legMaterials);
+          legMesh.position.y = -0.79;
+          legMesh.castShadow = true;
+          pivot.add(legMesh);
+          return pivot;
+        }
+        const leftLeg = createLeg(-1);
+        const rightLeg = createLeg(1);
+        root.add(leftLeg, rightLeg);
+
+        const nameTex = buildSantriNameplateTexture(cfg.name, cfg.studentClass, cfg.missionNum || 0, cfg.emote || "");
+        const nameSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: nameTex, transparent: true }));
+        nameSprite.position.set(0, 5.45, 0);
+        nameSprite.scale.set(4.4, 1.28, 1);
+        root.add(nameSprite);
+
+        root.scale.setScalar(PLAYER_SCALE);
+
+        return { root, headGroup, leftArm, rightArm, leftLeg, rightLeg, nameSprite };
+      }
+
+      function applyAvatarPose(rig, walkPhase, speedRatio, isGrounded) {
+        if (!rig) return;
+        if (!isGrounded) {
+          rig.leftArm.rotation.x = -2.4;
+          rig.rightArm.rotation.x = -2.4;
+          rig.leftLeg.rotation.x = 0.35;
+          rig.rightLeg.rotation.x = -0.35;
+          return;
+        }
+        const swing = Math.sin(walkPhase) * 0.75 * speedRatio;
+        rig.leftLeg.rotation.x = swing;
+        rig.rightLeg.rotation.x = -swing;
+        rig.leftArm.rotation.x = -swing * 0.85;
+        rig.rightArm.rotation.x = swing * 0.85;
+      }
+
+      // ==================== E. PRATINJAU KARAKTER 3D DI LOBI ====================
+      const previewCanvas = document.getElementById("preview-canvas");
+      const previewRenderer = new THREE.WebGLRenderer({ canvas: previewCanvas, antialias: true, alpha: true });
+      previewRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const previewScene = new THREE.Scene();
+      const previewCamera = new THREE.PerspectiveCamera(40, 1, 0.1, 50);
+      previewCamera.position.set(0, 1.9, 5.2);
+      previewCamera.lookAt(0, 1.65, 0);
+
+      previewScene.add(new THREE.AmbientLight(0xffffff, 0.85));
+      const pDirLight = new THREE.DirectionalLight(0xfffbeb, 0.95);
+      pDirLight.position.set(4, 8, 6);
+      previewScene.add(pDirLight);
+
+      const pedestal = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.15, 1.3, 0.18, 32),
+        new THREE.MeshStandardMaterial({ color: 0x065f46, roughness: 0.4, metalness: 0.2 })
+      );
+      pedestal.position.y = -0.09;
+      previewScene.add(pedestal);
+
+      let previewRig = null;
+      let previewYaw = 0.28;
+      let previewDragging = false;
+      let previewLastX = 0;
+
+      function rebuildPreviewAvatar() {
+        if (previewRig) previewScene.remove(previewRig.root);
+        previewRig = buildDetailedSantriAvatar({
+          name: state.name || "Santri Daarul Mughni",
+          studentClass: state.studentClass || "Kelas",
+          gender: state.gender,
+          skinHex: state.skinHex,
+          uniformId: state.uniformId,
+          headgearId: state.headgearId,
+          propId: state.propId,
+          missionNum: 0
+        });
+        previewRig.nameSprite.visible = false;
+        previewScene.add(previewRig.root);
+      }
+
+      previewCanvas.addEventListener("pointerdown", (e) => {
+        previewDragging = true;
+        previewLastX = e.clientX;
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!previewDragging) return;
+        const dx = e.clientX - previewLastX;
+        previewLastX = e.clientX;
+        previewYaw += dx * 0.015;
+      });
+      window.addEventListener("pointerup", () => {
+        previewDragging = false;
+      });
+
+      // ==================== F. UI KUSTOMISASI & VALIDASI LOBI ====================
+      const inputName = document.getElementById("input-student-name");
+      const inputClass = document.getElementById("input-student-class");
+      const btnEnterWorld = document.getElementById("btn-enter-world");
+
+      function updateLobbyValidation() {
+        state.name = inputName.value.trim();
+        state.studentClass = inputClass.value.trim();
+        btnEnterWorld.disabled = !(state.name.length >= 2 && state.studentClass.length >= 1);
+        document.getElementById("preview-badge-name").textContent =
+          state.name ? `${state.name} (${state.studentClass || "-"})` : "Santri Daarul Mughni";
+      }
+      inputName.addEventListener("input", updateLobbyValidation);
+      inputClass.addEventListener("input", updateLobbyValidation);
+
+      function renderLobbySelectors() {
+        const skinWrap = document.getElementById("skin-options");
+        skinWrap.innerHTML = "";
+        SKIN_TONES.forEach((s) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2 border transition ${
+            state.skinHex === s.hex ? "border-amber-400 bg-emerald-800/80 text-white" : "border-emerald-500/25 bg-slate-900/70 text-slate-300"
+          }`;
+          btn.innerHTML = `<span class="w-4 h-4 rounded-full border border-white/60 inline-block" style="background:${s.hex}"></span><span>${s.name}</span>`;
+          btn.onclick = () => {
+            state.skinHex = s.hex;
+            renderLobbySelectors();
+            rebuildPreviewAvatar();
+          };
+          skinWrap.appendChild(btn);
+        });
+
+        document.getElementById("label-uniform").textContent =
+          state.gender === "putra" ? "Busana Santri Putra (Celana Panjang)" : "Busana Santri Putri (Tunik & Rok Syar'i)";
+        const uniWrap = document.getElementById("uniform-options");
+        uniWrap.innerHTML = "";
+        UNIFORM_PRESETS[state.gender].forEach((u) => {
+          const active = state.uniformId === u.id;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `p-2 rounded-xl text-left text-[11px] font-bold border transition flex items-center gap-2 ${
+            active ? "border-amber-400 bg-emerald-800/85 text-white shadow-md" : "border-emerald-500/25 bg-slate-900/75 text-emerald-100/80 hover:bg-slate-800"
+          }`;
+          btn.innerHTML = `<span class="w-4 h-4 rounded-md shrink-0 border border-white/50" style="background:${u.top}"></span><span class="truncate">${u.name}</span>`;
+          btn.onclick = () => {
+            state.uniformId = u.id;
+            renderLobbySelectors();
+            rebuildPreviewAvatar();
+          };
+          uniWrap.appendChild(btn);
+        });
+
+        document.getElementById("label-headgear").textContent =
+          state.gender === "putra" ? "Penutup Kepala Putra" : "Model Kerudung Syar'i Putri";
+        const hgWrap = document.getElementById("headgear-options");
+        hgWrap.innerHTML = "";
+        HEADGEAR_PRESETS[state.gender].forEach((h) => {
+          const active = state.headgearId === h.id;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `p-2 rounded-xl text-[11px] font-bold border transition flex items-center gap-1.5 ${
+            active ? "border-amber-400 bg-emerald-800/85 text-white" : "border-emerald-500/25 bg-slate-900/75 text-emerald-100/80"
+          }`;
+          btn.innerHTML = `<span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/50" style="background:${h.color}"></span><span class="truncate">${h.name}</span>`;
+          btn.onclick = () => {
+            state.headgearId = h.id;
+            renderLobbySelectors();
+            rebuildPreviewAvatar();
+          };
+          hgWrap.appendChild(btn);
+        });
+
+        const propWrap = document.getElementById("prop-options");
+        propWrap.innerHTML = "";
+        HAND_PROPS.forEach((p) => {
+          const active = state.propId === p.id;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `p-2 rounded-xl text-[11px] font-bold border transition ${
+            active ? "border-amber-400 bg-emerald-800/85 text-white" : "border-emerald-500/25 bg-slate-900/75 text-emerald-100/80"
+          }`;
+          btn.textContent = p.name;
+          btn.onclick = () => {
+            state.propId = p.id;
+            renderLobbySelectors();
+            rebuildPreviewAvatar();
+          };
+          propWrap.appendChild(btn);
+        });
+      }
+
+      document.getElementById("btn-gender-putra").onclick = () => {
+        state.gender = "putra";
+        state.uniformId = UNIFORM_PRESETS.putra[0].id;
+        state.headgearId = HEADGEAR_PRESETS.putra[0].id;
+        document.getElementById("btn-gender-putra").className =
+          "py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/30";
+        document.getElementById("btn-gender-putri").className =
+          "py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 bg-slate-800/90 text-emerald-100 border border-emerald-500/30 hover:bg-slate-700";
+        renderLobbySelectors();
+        rebuildPreviewAvatar();
+      };
+
+      document.getElementById("btn-gender-putri").onclick = () => {
+        state.gender = "putri";
+        state.uniformId = UNIFORM_PRESETS.putri[0].id;
+        state.headgearId = HEADGEAR_PRESETS.putri[0].id;
+        document.getElementById("btn-gender-putri").className =
+          "py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/30";
+        document.getElementById("btn-gender-putra").className =
+          "py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 bg-slate-800/90 text-emerald-100 border border-emerald-500/30 hover:bg-slate-700";
+        renderLobbySelectors();
+        rebuildPreviewAvatar();
+      };
+
+      renderLobbySelectors();
+      rebuildPreviewAvatar();
+
+      // ==================== G. DUNIA 3D KAMPUS DAARUL MUGHNI AL-MAALIKI 1 (1000 x 1000 M - TATA RUANG PRESISI) ====================
+      const canvas = document.getElementById("game-canvas");
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x87ceeb);
+      scene.fog = new THREE.FogExp2(0x9bd6ee, 0.0013);
+
+      const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.3, 950);
+
+      // Pencahayaan Matahari Pagi Cikahuripan
+      const hemiLight = new THREE.HemisphereLight(0xf0fdf4, 0x365314, 0.85);
+      scene.add(hemiLight);
+
+      const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.05);
+      sunLight.position.set(160, 260, -140);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.set(2048, 2048);
+      sunLight.shadow.camera.near = 20;
+      sunLight.shadow.camera.far = 750;
+      const dShadow = 260;
+      sunLight.shadow.camera.left = -dShadow;
+      sunLight.shadow.camera.right = dShadow;
+      sunLight.shadow.camera.top = dShadow;
+      sunLight.shadow.camera.bottom = -dShadow;
+      scene.add(sunLight);
+
+      const colliders = [];
+      let wavingFlagMesh = null;
+      let flagBasePositions = null;
+
+      function createConblockTexture(baseHex, lineHex, altHex) {
+        const c = document.createElement("canvas");
+        c.width = 256;
+        c.height = 256;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = baseHex;
+        ctx.fillRect(0, 0, 256, 256);
+
+        const rows = 8;
+        const cols = 4;
+        const bw = 256 / cols;
+        const bh = 256 / rows;
+        for (let r = 0; r < rows; r++) {
+          const offset = (r % 2) * (bw / 2);
+          for (let col = -1; col <= cols; col++) {
+            ctx.fillStyle = (r + col) % 3 === 0 ? altHex : baseHex;
+            ctx.fillRect(col * bw + offset + 2, r * bh + 2, bw - 4, bh - 4);
+            ctx.strokeStyle = lineHex;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(col * bw + offset + 1, r * bh + 1, bw - 2, bh - 2);
+          }
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+      }
+
+      function createBannerTexture(title, subtitle) {
+        const c = document.createElement("canvas");
+        c.width = 1024;
+        c.height = 256;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#064e3b";
+        ctx.fillRect(0, 0, 1024, 256);
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 12;
+        ctx.strokeRect(12, 12, 1000, 232);
+
+        ctx.fillStyle = "#fef3c7";
+        ctx.font = "900 44px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(title, 512, 112);
+
+        ctx.fillStyle = "#6ee7b7";
+        ctx.font = "700 28px Inter, sans-serif";
+        ctx.fillText(subtitle, 512, 175);
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      function buildPesantrenWorld() {
+        // 1. Hamparan Tanah & Perbukitan Hijau Cikahuripan (1000 x 1000 m)
+        const ground = new THREE.Mesh(
+          new THREE.PlaneGeometry(1000, 1000),
+          new THREE.MeshStandardMaterial({ color: 0x3f7d20, roughness: 0.9 })
+        );
+        ground.rotation.x = -Math.PI / 2;
+        ground.receiveShadow = true;
+        scene.add(ground);
+
+        const hillMat = new THREE.MeshStandardMaterial({ color: 0x2d6a1e, roughness: 0.92 });
+        [
+          [-430, 445, 135, 65], [0, 475, 175, 78], [420, 435, 145, 70],
+          [-465, 0, 125, 58], [465, 40, 135, 62], [-435, -430, 130, 55], [435, -430, 135, 60]
+        ].forEach(([hx, hz, hr, hh]) => {
+          const hill = new THREE.Mesh(new THREE.ConeGeometry(hr, hh, 16), hillMat);
+          hill.position.set(hx, hh / 2 - 2, hz);
+          scene.add(hill);
+        });
+
+        // 2. GRID JALAN RAYA KAMPUS YANG PRESISI (TANPA TUMPANG TINDIH / OVERLAP)
+        // Koordinat sumbu jalan utama:
+        // - Sumbu Vertikal Utama (North-South):
+        //   * Jalan Barat (West Ring): X = -220, dari Z = -355 s/d Z = 360 (lebar aspal 12m -> X: [-226..-214], trotoar luar: [-230..-210])
+        //   * Jalan Poros Tengah (Central Boulevard): X = 0, terbagi rapi agar tidak menabrak Lapangan Upacara (Z: -152..-58) dan Plaza Masjid (Z: 245..325):
+        //       Segmen 1 (Selatan): X = 0, Z = -355 s/d Z = -152 (lebar aspal 14m)
+        //       Segmen 2 (Utara):   X = 0, Z = -58 s/d Z = 246 (lebar aspal 14m)
+        //   * Jalan Timur (East Ring): X = 220, dari Z = -355 s/d Z = 360 (lebar aspal 12m -> X: [214..226], trotoar luar: [210..230])
+        // - Sumbu Horizontal (East-West):
+        //   * Jalan Gerbang Selatan: Z = -355, dari X = -440 s/d X = 440 (lebar aspal 16m -> Z: [-363..-347])
+        //   * Jalan Melintang Tengah: Z = 0, terbagi di persimpangan agar aspal tidak tumpang tindih:
+        //       Segmen Barat:  Z = 0, X = -214 s/d X = -7
+        //       Segmen Timur:  Z = 0, X = 7 s/d X = 214
+        //   * Jalan Melintang Utara (Akses Olahraga & Masjid): Z = 190, terbagi bersih di persimpangan:
+        //       Segmen Barat:  Z = 190, X = -214 s/d X = -7
+        //       Segmen Timur:  Z = 190, X = 7 s/d X = 214
+        //   * Jalan Lingkar Paling Utara (Belakang Masjid & Stadion): Z = 360, dari X = -226 s/d X = 226 (lebar aspal 12m)
+
+        const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
+        const curbMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 });
+        const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const intersectionMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
+
+        function addRoadSegment(x1, z1, x2, z2, roadWidth, options) {
+          const opts = options || {};
+          const dx = x2 - x1;
+          const dz = z2 - z1;
+          const len = Math.hypot(dx, dz);
+          if (len < 0.5) return;
+
+          const cx = (x1 + x2) / 2;
+          const cz = (z1 + z2) / 2;
+          const angle = Math.atan2(dx, dz);
+
+          const group = new THREE.Group();
+          group.position.set(cx, 0, cz);
+          group.rotation.y = angle;
+
+          const road = new THREE.Mesh(new THREE.PlaneGeometry(roadWidth, len), roadMat);
+          road.rotation.x = -Math.PI / 2;
+          road.position.y = 0.028;
+          road.receiveShadow = true;
+          group.add(road);
+
+          // Marka jalan putus-putus di tengah
+          const dashCount = Math.floor((len - 6) / 14);
+          for (let i = 0; i < dashCount; i++) {
+            const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 5.2), lineMat);
+            dash.rotation.x = -Math.PI / 2;
+            dash.position.set(0, 0.036, -len / 2 + 7 + i * 14);
+            group.add(dash);
+          }
+
+          // Trotoar Conblock & Kanstin Putih (bisa diatur sisi kiri/kanan agar bersih di persimpangan)
+          const swWidth = 3.2;
+          const swTex = createConblockTexture("#d1d5db", "#6b7280", "#9ca3af");
+          swTex.repeat.set(2, Math.max(1, Math.round(len / 4)));
+          const swMat = new THREE.MeshStandardMaterial({ map: swTex, roughness: 0.78 });
+
+          const trimStart = opts.trimStart || 0;
+          const trimEnd = opts.trimEnd || 0;
+          const swLen = Math.max(0.5, len - trimStart - trimEnd);
+          const swCenterZ = (trimStart - trimEnd) / 2;
+
+          [-1, 1].forEach((side) => {
+            if (side === -1 && opts.noLeftSidewalk) return;
+            if (side === 1 && opts.noRightSidewalk) return;
+
+            const offset = side * (roadWidth / 2 + swWidth / 2 + 0.25);
+            const sw = new THREE.Mesh(new THREE.BoxGeometry(swWidth, 0.16, swLen), swMat);
+            sw.position.set(offset, 0.08, swCenterZ);
+            sw.receiveShadow = true;
+
+            const innerCurb = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, swLen), curbMat);
+            innerCurb.position.set(side * (roadWidth / 2 + 0.14), 0.11, swCenterZ);
+
+            const outerCurb = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.2, swLen), curbMat);
+            outerCurb.position.set(side * (roadWidth / 2 + swWidth + 0.38), 0.1, swCenterZ);
+
+            group.add(sw, innerCurb, outerCurb);
+          });
+
+          scene.add(group);
+        }
+
+        // Kotak Persimpangan Aspal Bersih + Zebra Cross di Setiap Simpang Utama
+        function addCleanIntersection(ix, iz, w, d) {
+          const pad = new THREE.Mesh(new THREE.PlaneGeometry(w, d), intersectionMat);
+          pad.rotation.x = -Math.PI / 2;
+          pad.position.set(ix, 0.03, iz);
+          pad.receiveShadow = true;
+          scene.add(pad);
+
+          // Garis Zebra Cross 4 arah
+          const stripeW = 0.65;
+          const stripeL = 2.4;
+          for (let s = -w / 2 + 1.5; s <= w / 2 - 1.5; s += 1.4) {
+            const zN = new THREE.Mesh(new THREE.PlaneGeometry(stripeW, stripeL), lineMat);
+            zN.rotation.x = -Math.PI / 2;
+            zN.position.set(ix + s, 0.037, iz + d / 2 - 1.4);
+            const zS = zN.clone();
+            zS.position.set(ix + s, 0.037, iz - d / 2 + 1.4);
+            scene.add(zN, zS);
+          }
+          for (let s = -d / 2 + 1.5; s <= d / 2 - 1.5; s += 1.4) {
+            const zE = new THREE.Mesh(new THREE.PlaneGeometry(stripeL, stripeW), lineMat);
+            zE.rotation.x = -Math.PI / 2;
+            zE.position.set(ix + w / 2 - 1.4, 0.037, iz + s);
+            const zW = zE.clone();
+            zW.position.set(ix - w / 2 + 1.4, 0.037, iz + s);
+            scene.add(zE, zW);
+          }
+        }
+
+        // Jalur Conblock Penghubung Antar Bangunan & Lapangan dengan Kanstin Putih di Kedua Sisinya
+        function addConnectorPath(x1, z1, x2, z2, width, mat) {
+          const dx = x2 - x1;
+          const dz = z2 - z1;
+          const len = Math.hypot(dx, dz);
+          if (len < 0.5) return;
+
+          const pathGroup = new THREE.Group();
+          pathGroup.position.set((x1 + x2) / 2, 0, (z1 + z2) / 2);
+          pathGroup.rotation.y = Math.atan2(dx, dz);
+
+          const pTex = createConblockTexture("#cbd5e1", "#64748b", "#94a3b8");
+          pTex.repeat.set(Math.max(1, Math.round(width / 2)), Math.max(1, Math.round(len / 2)));
+          const pMat = mat || new THREE.MeshStandardMaterial({ map: pTex, roughness: 0.78 });
+
+          const deck = new THREE.Mesh(new THREE.BoxGeometry(width, 0.13, len), pMat);
+          deck.position.y = 0.065;
+          deck.receiveShadow = true;
+          pathGroup.add(deck);
+
+          [-1, 1].forEach((side) => {
+            const border = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.19, len), curbMat);
+            border.position.set(side * (width / 2 + 0.13), 0.095, 0);
+            pathGroup.add(border);
+          });
+
+          scene.add(pathGroup);
+        }
+
+        // --- Bangun Jaringan Jalan Kampus Tanpa Satu Pun Persimpangan Bertumpuk ---
+        // 1. Jalan Utama Depan Gerbang (Selatan, Z = -355)
+        addRoadSegment(-450, -355, -226, -355, 16);
+        addCleanIntersection(-220, -355, 12, 16);
+        addRoadSegment(-214, -355, -7, -355, 16);
+        addCleanIntersection(0, -355, 14, 16);
+        addRoadSegment(7, -355, 214, -355, 16);
+        addCleanIntersection(220, -355, 12, 16);
+        addRoadSegment(226, -355, 450, -355, 16);
+
+        // 2. Boulevard Tengah (X = 0) — Terhubung mulus ke Bundaran Lapangan Upacara & Pelataran Masjid
+        addRoadSegment(0, -347, 0, -151.4, 14);
+        addRoadSegment(0, -58.6, 0, -6, 14);
+        addCleanIntersection(0, 0, 14, 12);
+        addRoadSegment(0, 6, 0, 184, 14);
+        addCleanIntersection(0, 190, 14, 12);
+        addRoadSegment(0, 196, 0, 248, 14);
+
+        // 3. Jalan Lingkar Barat (X = -220)
+        addRoadSegment(-220, -347, -220, -6, 12);
+        addCleanIntersection(-220, 0, 12, 12);
+        addRoadSegment(-220, 6, -220, 184, 12);
+        addCleanIntersection(-220, 190, 12, 12);
+        addRoadSegment(-220, 196, -220, 354, 12);
+
+        // 4. Jalan Lingkar Timur (X = 220)
+        addRoadSegment(220, -347, 220, -6, 12);
+        addCleanIntersection(220, 0, 12, 12);
+        addRoadSegment(220, 6, 220, 184, 12);
+        addCleanIntersection(220, 190, 12, 12);
+        addRoadSegment(220, 196, 220, 354, 12);
+
+        // 5. Jalan Melintang Tengah (Z = 0)
+        addRoadSegment(-214, 0, -7, 0, 12);
+        addRoadSegment(7, 0, 214, 0, 12);
+
+        // 6. Jalan Melintang Utara (Z = 190)
+        addRoadSegment(-214, 190, -7, 190, 12);
+        addRoadSegment(7, 190, 214, 190, 12);
+
+        // 7. Jalan Lingkar Paling Utara (Z = 360)
+        addCleanIntersection(-220, 360, 12, 12);
+        addRoadSegment(-214, 360, 214, 360, 12);
+        addCleanIntersection(220, 360, 12, 12);
+
+        // 3. Gerbang Utama Pondok Pesantren Daarul Mughni Al-Maaliki 1 Cikahuripan
+        const gateGroup = new THREE.Group();
+        const pillarMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 });
+        const goldMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.45, roughness: 0.35 });
+        const emeraldArchMat = new THREE.MeshStandardMaterial({ color: 0x065f46, roughness: 0.45 });
+
+        [-13, 13].forEach((gx) => {
+          const p = new THREE.Mesh(new THREE.BoxGeometry(3.6, 13, 3.6), pillarMat);
+          p.position.set(gx, 6.5, -338);
+          p.castShadow = true;
+          const domeTop = new THREE.Mesh(new THREE.SphereGeometry(2.1, 20, 14), goldMat);
+          domeTop.position.set(gx, 13.8, -338);
+          gateGroup.add(p, domeTop);
+          colliders.push({ minX: gx - 2, maxX: gx + 2, minZ: -340, maxZ: -336 });
+        });
+
+        const gateArch = new THREE.Mesh(new THREE.BoxGeometry(31, 3.4, 3.8), emeraldArchMat);
+        gateArch.position.set(0, 11.5, -338);
+        const bannerPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(29, 2.8),
+          new THREE.MeshBasicMaterial({
+            map: createBannerTexture(
+              "PONDOK PESANTREN DAARUL MUGHNI AL-MAALIKI 1",
+              "CIKAHURIPAN • KLAPANUNGGAL • KABUPATEN BOGOR"
+            )
+          })
+        );
+        bannerPlane.position.set(0, 11.5, -336.05);
+        const bannerBack = bannerPlane.clone();
+        bannerBack.rotation.y = Math.PI;
+        bannerBack.position.z = -339.95;
+        gateGroup.add(gateArch, bannerPlane, bannerBack);
+        scene.add(gateGroup);
+
+        // 4. Detail Lapangan Upacara Conblock Lengkap (Pusat di 0, -105 -> X: [-46..46], Z: [-151..-59])
+        const plazaGroup = new THREE.Group();
+        const plazaConblockTex = createConblockTexture("#e2e8f0", "#64748b", "#cbd5e1");
+        plazaConblockTex.repeat.set(24, 24);
+        const ceremonyPlaza = new THREE.Mesh(
+          new THREE.BoxGeometry(92, 0.14, 92),
+          new THREE.MeshStandardMaterial({ map: plazaConblockTex, roughness: 0.78 })
+        );
+        ceremonyPlaza.position.set(0, 0.07, -105);
+        ceremonyPlaza.receiveShadow = true;
+        plazaGroup.add(ceremonyPlaza);
+
+        // Bingkai Conblock Terracotta/Merah Bata di Sekeliling Lapangan Upacara
+        const redConblockTex = createConblockTexture("#b91c1c", "#7f1d1d", "#991b1b");
+        redConblockTex.repeat.set(24, 2);
+        const redConblockMat = new THREE.MeshStandardMaterial({ map: redConblockTex, roughness: 0.78 });
+
+        [
+          [0, -149.2, 92, 3.6],
+          [0, -60.8, 92, 3.6],
+          [-44.2, -105, 3.6, 84.8],
+          [44.2, -105, 3.6, 84.8]
+        ].forEach(([bx, bz, bw, bd]) => {
+          const borderStrip = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.16, bd), redConblockMat);
+          borderStrip.position.set(bx, 0.08, bz);
+          borderStrip.receiveShadow = true;
+          plazaGroup.add(borderStrip);
+        });
+
+        // Lis Kanstin Putih Luar Lapangan Upacara (Terbuka di pintu masuk Utara, Selatan, Barat, & Timur)
+        [
+          [-26.6, -151.2, 39.6, 0.4],
+          [26.6, -151.2, 39.6, 0.4],
+          [-26.6, -58.8, 39.6, 0.4],
+          [26.6, -58.8, 39.6, 0.4],
+          [-46.2, -129.6, 0.4, 43.2],
+          [-46.2, -80.4, 0.4, 43.2],
+          [46.2, -129.6, 0.4, 43.2],
+          [46.2, -80.4, 0.4, 43.2]
+        ].forEach(([kx, kz, kw, kd]) => {
+          const kerb = new THREE.Mesh(new THREE.BoxGeometry(kw, 0.24, kd), curbMat);
+          kerb.position.set(kx, 0.12, kz);
+          plazaGroup.add(kerb);
+        });
+
+        // Garis Conblock Penanda Barisan Pasukan Upacara (Barat & Timur)
+        [-28, -20, 20, 28].forEach((lx) => {
+          const rowStrip = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.155, 68), redConblockMat);
+          rowStrip.position.set(lx, 0.078, -105);
+          plazaGroup.add(rowStrip);
+        });
+
+        // Jalur Conblock Penghubung Lapangan Upacara ke Jalan Lingkar Barat & Timur (berhenti tepat di tepi trotoar X = ±210.4)
+        addConnectorPath(-46.4, -105, -210.4, -105, 6.4);
+        addConnectorPath(46.4, -105, 210.4, -105, 6.4);
+
+        // Podium Utama & Tiang Bendera di Tengah Lapangan Upacara
+        const podium1 = new THREE.Mesh(new THREE.BoxGeometry(11, 0.45, 11), pillarMat);
+        podium1.position.set(0, 0.225, -105);
+        const podium2 = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.45, 7.2), emeraldArchMat);
+        podium2.position.set(0, 0.675, -105);
+        const podium3 = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.35, 3.8), goldMat);
+        podium3.position.set(0, 1.075, -105);
+        const flagPole = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.14, 0.22, 22, 16),
+          new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.6, roughness: 0.25 })
+        );
+        flagPole.position.set(0, 11.5, -105);
+        const finial = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 16), goldMat);
+        finial.position.set(0, 22.6, -105);
+        plazaGroup.add(podium1, podium2, podium3, flagPole, finial);
+
+        // Mimbar / Podium Pembina Upacara di Sisi Barat Lapangan Upacara (tidak menghalangi gerbang poros Utara-Selatan!)
+        const pembinaPlatform = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.6, 8.5), emeraldArchMat);
+        pembinaPlatform.position.set(-38.5, 0.3, -105);
+        const pembinaLectern = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.35, 1.4), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+        pembinaLectern.position.set(-37.2, 1.25, -105);
+        const pembinaCanopy = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.3, 9.2), goldMat);
+        pembinaCanopy.position.set(-38.5, 4.4, -105);
+        [[-40.8, -109.1], [-36.2, -109.1], [-40.8, -100.9], [-36.2, -100.9]].forEach(([px, pz]) => {
+          const pCol = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 4.1, 10), pillarMat);
+          pCol.position.set(px, 2.35, pz);
+          plazaGroup.add(pCol);
+        });
+        plazaGroup.add(pembinaPlatform, pembinaLectern, pembinaCanopy);
+        colliders.push({ minX: -41.4, maxX: -35.6, minZ: -109.5, maxZ: -100.5 });
+
+        scene.add(plazaGroup);
+
+        const flagCanvas = document.createElement("canvas");
+        flagCanvas.width = 256;
+        flagCanvas.height = 160;
+        const fCtx = flagCanvas.getContext("2d");
+        fCtx.fillStyle = "#dc2626";
+        fCtx.fillRect(0, 0, 256, 80);
+        fCtx.fillStyle = "#ffffff";
+        fCtx.fillRect(0, 80, 256, 80);
+        const flagTex = new THREE.CanvasTexture(flagCanvas);
+
+        const flagGeo = new THREE.PlaneGeometry(6.4, 4.0, 24, 12);
+        flagGeo.translate(3.2, 0, 0);
+        flagBasePositions = Float32Array.from(flagGeo.attributes.position.array);
+        wavingFlagMesh = new THREE.Mesh(
+          flagGeo,
+          new THREE.MeshStandardMaterial({ map: flagTex, side: THREE.DoubleSide, roughness: 0.45 })
+        );
+        wavingFlagMesh.position.set(0.15, 20.1, -105);
+        wavingFlagMesh.castShadow = true;
+        scene.add(wavingFlagMesh);
+
+        // 5. Helper Pembuat Gedung Pesantren Detail (Jarak teras dan selasar dihitung presisi agar tidak menabrak trotoar jalan)
+        function createCampusBuilding(opts) {
+          const { x, z, w, h, d, wallHex, roofHex, floors, frontSide, signText, pathTarget } = opts;
+          const group = new THREE.Group();
+          const wallMat = new THREE.MeshStandardMaterial({ color: wallHex, roughness: 0.72 });
+          const trimMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
+          const columnMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.45 });
+          const plinthStoneMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.75 });
+          const glassMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.16, metalness: 0.52 });
+          const woodDoorMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.48 });
+          const woodPanelMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.55 });
+          const roofMat = new THREE.MeshStandardMaterial({ color: roofHex, roughness: 0.52 });
+
+          // Pondasi / Umpak Dasar Bangunan
+          const foundation = new THREE.Mesh(new THREE.BoxGeometry(w + 1.0, 0.45, d + 1.0), plinthStoneMat);
+          foundation.position.set(x, 0.225, z);
+          foundation.receiveShadow = true;
+          group.add(foundation);
+
+          // Badan Utama Gedung
+          const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
+          body.position.set(x, h / 2, z);
+          body.castShadow = true;
+          body.receiveShadow = true;
+          group.add(body);
+
+          colliders.push({
+            minX: x - w / 2 - 0.6,
+            maxX: x + w / 2 + 0.6,
+            minZ: z - d / 2 - 0.6,
+            maxZ: z + d / 2 + 0.6
+          });
+
+          const floorCount = floors || 2;
+          const floorH = h / floorCount;
+
+          // Sabuk Lis Beton Antar Lantai & Ring Balok Atas Penyangga Atap
+          for (let fl = 1; fl <= floorCount; fl++) {
+            const bandY = fl * floorH;
+            const belt = new THREE.Mesh(new THREE.BoxGeometry(w + 0.75, 0.42, d + 0.75), trimMat);
+            belt.position.set(x, bandY, z);
+            belt.castShadow = true;
+            group.add(belt);
+          }
+
+          // Konsol / Siku Penyangga Overhang Atap Utama
+          const corbelStep = 4.5;
+          const corbelCountX = Math.max(3, Math.floor(w / corbelStep));
+          for (let i = 0; i <= corbelCountX; i++) {
+            const ox = -w / 2 + (i / corbelCountX) * w;
+            [-1, 1].forEach((sz) => {
+              const corbel = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.75, 0.85), trimMat);
+              corbel.position.set(x + ox, h - 0.35, z + sz * (d / 2 + 0.35));
+              group.add(corbel);
+            });
+          }
+          const corbelCountZ = Math.max(3, Math.floor(d / corbelStep));
+          for (let i = 1; i < corbelCountZ; i++) {
+            const oz = -d / 2 + (i / corbelCountZ) * d;
+            [-1, 1].forEach((sx) => {
+              const corbel = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.75, 0.38), trimMat);
+              corbel.position.set(x + sx * (w / 2 + 0.35), h - 0.35, z + oz);
+              group.add(corbel);
+            });
+          }
+
+          // Pilar Struktural Vertikal pada Dinding
+          const colStep = 6.2;
+          const colsX = Math.max(2, Math.floor(w / colStep));
+          for (let i = 0; i <= colsX; i++) {
+            const ox = -w / 2 + (i / colsX) * w;
+            [-d / 2 - 0.24, d / 2 + 0.24].forEach((oz) => {
+              const pil = new THREE.Mesh(new THREE.BoxGeometry(0.68, h, 0.68), columnMat);
+              pil.position.set(x + ox, h / 2, z + oz);
+              pil.castShadow = true;
+              group.add(pil);
+            });
+          }
+          const colsZ = Math.max(2, Math.floor(d / colStep));
+          for (let i = 1; i < colsZ; i++) {
+            const oz = -d / 2 + (i / colsZ) * d;
+            [-w / 2 - 0.24, w / 2 + 0.24].forEach((ox) => {
+              const pil = new THREE.Mesh(new THREE.BoxGeometry(0.68, h, 0.68), columnMat);
+              pil.position.set(x + ox, h / 2, z + oz);
+              pil.castShadow = true;
+              group.add(pil);
+            });
+          }
+
+          function createDetailedWindow(wx, wy, wz, rotY) {
+            const winGrp = new THREE.Group();
+            winGrp.position.set(wx, wy, wz);
+            winGrp.rotation.y = rotY;
+
+            const outerFrame = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.25, 0.24), trimMat);
+            const pane = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.85, 0.28), glassMat);
+            const mullionV = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.95, 0.32), trimMat);
+            const mullionH = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.12, 0.32), trimMat);
+            mullionH.position.y = 0.28;
+            const sill = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.2, 0.45), trimMat);
+            sill.position.set(0, -1.16, 0.1);
+
+            winGrp.add(outerFrame, pane, mullionV, mullionH, sill);
+            group.add(winGrp);
+          }
+
+          const winColsX = Math.max(2, Math.floor((w - 8) / 5.2));
+          for (let fl = 0; fl < floorCount; fl++) {
+            const wy = fl * floorH + floorH * 0.52;
+            for (let wc = 0; wc < winColsX; wc++) {
+              const wx = -w / 2 + 4.5 + (wc / Math.max(1, winColsX - 1)) * (w - 9);
+              if (fl === 0 && (frontSide === "north" || frontSide === "south") && Math.abs(wx) < 3.6) continue;
+              [-1, 1].forEach((sideZ) => {
+                createDetailedWindow(x + wx, wy, z + sideZ * (d / 2 + 0.08), sideZ === 1 ? 0 : Math.PI);
+              });
+            }
+
+            const winColsZ = Math.max(2, Math.floor((d - 8) / 5.2));
+            for (let wc = 0; wc < winColsZ; wc++) {
+              const wz = -d / 2 + 4.5 + (wc / Math.max(1, winColsZ - 1)) * (d - 9);
+              if (fl === 0 && (frontSide === "east" || frontSide === "west") && Math.abs(wz) < 3.6) continue;
+              [-1, 1].forEach((sideX) => {
+                createDetailedWindow(x + sideX * (w / 2 + 0.08), wy, z + wz, sideX === 1 ? Math.PI / 2 : -Math.PI / 2);
+              });
+            }
+          }
+
+          function addMainDoor(dx, dz, rotY) {
+            const doorGroup = new THREE.Group();
+            doorGroup.position.set(dx, 1.9, dz);
+            doorGroup.rotation.y = rotY;
+
+            const frame = new THREE.Mesh(new THREE.BoxGeometry(4.6, 3.8, 0.36), trimMat);
+            const transomGlass = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.55, 0.4), glassMat);
+            transomGlass.position.set(0, 1.45, 0.04);
+
+            const leafL = new THREE.Mesh(new THREE.BoxGeometry(1.88, 3.1, 0.4), woodDoorMat);
+            leafL.position.set(-0.96, -0.32, 0.05);
+            const leafR = new THREE.Mesh(new THREE.BoxGeometry(1.88, 3.1, 0.4), woodDoorMat);
+            leafR.position.set(0.96, -0.32, 0.05);
+
+            [-0.96, 0.96].forEach((lx) => {
+              const panelTop = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.05, 0.44), woodPanelMat);
+              panelTop.position.set(lx, 0.38, 0.05);
+              const panelBot = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.05, 0.44), woodPanelMat);
+              panelBot.position.set(lx, -0.95, 0.05);
+              doorGroup.add(panelTop, panelBot);
+            });
+
+            const handleL = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), goldMat);
+            handleL.position.set(-0.22, -0.32, 0.29);
+            const handleR = handleL.clone();
+            handleR.position.set(0.22, -0.32, 0.29);
+
+            const threshold = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.22, 1.4), plinthStoneMat);
+            threshold.position.set(0, -1.79, 0.45);
+
+            const canopy = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.36, 2.0), trimMat);
+            canopy.position.set(0, 2.05, 0.85);
+            canopy.castShadow = true;
+
+            [-2.35, 2.35].forEach((px) => {
+              const porchPillar = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 3.8, 12), columnMat);
+              porchPillar.position.set(px, 0.05, 1.62);
+              porchPillar.castShadow = true;
+              const porchBase = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.36, 0.56), plinthStoneMat);
+              porchBase.position.set(px, -1.72, 1.62);
+              const porchCap = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.24, 0.5), trimMat);
+              porchCap.position.set(px, 1.78, 1.62);
+              doorGroup.add(porchPillar, porchBase, porchCap);
+            });
+
+            doorGroup.add(frame, transomGlass, leafL, leafR, handleL, handleR, threshold, canopy);
+            group.add(doorGroup);
+          }
+
+          const porchDepth = 4.4;
+          if (frontSide === "east") {
+            addMainDoor(x + w / 2 + 0.1, z, Math.PI / 2);
+            const pStart = x + w / 2 + porchDepth + 0.25;
+            const pEnd = pathTarget !== undefined ? pathTarget : pStart + 18;
+            addConnectorPath(pStart, z, pEnd, z, 5.5);
+          } else if (frontSide === "west") {
+            addMainDoor(x - w / 2 - 0.1, z, -Math.PI / 2);
+            const pStart = x - w / 2 - porchDepth - 0.25;
+            const pEnd = pathTarget !== undefined ? pathTarget : pStart - 18;
+            addConnectorPath(pStart, z, pEnd, z, 5.5);
+          } else if (frontSide === "north") {
+            addMainDoor(x, z + d / 2 + 0.1, 0);
+            const pStart = z + d / 2 + porchDepth + 0.25;
+            const pEnd = pathTarget !== undefined ? pathTarget : pStart + 18;
+            addConnectorPath(x, pStart, x, pEnd, 5.5);
+          } else {
+            addMainDoor(x, z - d / 2 - 0.1, Math.PI);
+            const pStart = z - d / 2 - porchDepth - 0.25;
+            const pEnd = pathTarget !== undefined ? pathTarget : pStart - 18;
+            addConnectorPath(x, pStart, x, pEnd, 5.5);
+          }
+
+          // Atap Utama Limas
+          const roofHeight = 6.2;
+          const roofGeo = new THREE.ConeGeometry(Math.SQRT1_2, 1, 4);
+          roofGeo.rotateY(Math.PI / 4);
+          const roof = new THREE.Mesh(roofGeo, roofMat);
+          roof.scale.set(w + 1.6, roofHeight, d + 1.6);
+          roof.position.set(x, h + roofHeight / 2, z);
+          roof.castShadow = true;
+          roof.receiveShadow = true;
+          group.add(roof);
+
+          const fascia = new THREE.Mesh(new THREE.BoxGeometry(w + 1.75, 0.45, d + 1.75), trimMat);
+          fascia.position.set(x, h + 0.18, z);
+          group.add(fascia);
+
+          // Atap Teras Depan + Tiang Penyangga Berumpak
+          const porchRoofH = 4.65;
+          const porchSpan = Math.min((frontSide === "east" || frontSide === "west" ? d : w) * 0.72, 24);
+          const porchColCount = Math.max(3, Math.round(porchSpan / 4.4) + 1);
+
+          function buildPorchSupportColumn(px, pz) {
+            const col = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, porchRoofH - 0.35, 14), columnMat);
+            col.position.set(px, (porchRoofH - 0.35) / 2, pz);
+            col.castShadow = true;
+            const base = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.48, 0.78), plinthStoneMat);
+            base.position.set(px, 0.24, pz);
+            const cap = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.3, 0.7), trimMat);
+            cap.position.set(px, porchRoofH - 0.5, pz);
+            group.add(col, base, cap);
+          }
+
+          if (frontSide === "east" || frontSide === "west") {
+            const dirSign = frontSide === "east" ? 1 : -1;
+            const px = x + dirSign * (w / 2 + porchDepth / 2);
+            const porchRoof = new THREE.Mesh(new THREE.BoxGeometry(porchDepth + 0.4, 0.55, porchSpan + 0.4), roofMat);
+            porchRoof.position.set(px, porchRoofH, z);
+            porchRoof.castShadow = true;
+            const porchBeam = new THREE.Mesh(new THREE.BoxGeometry(porchDepth + 0.2, 0.42, porchSpan + 0.2), trimMat);
+            porchBeam.position.set(px, porchRoofH - 0.36, z);
+            const porchFloor = new THREE.Mesh(new THREE.BoxGeometry(porchDepth + 0.5, 0.24, porchSpan + 0.5), trimMat);
+            porchFloor.position.set(px, 0.12, z);
+            porchFloor.receiveShadow = true;
+            group.add(porchRoof, porchBeam, porchFloor);
+
+            const pEdgeX = x + dirSign * (w / 2 + porchDepth - 0.45);
+            const halfSpan = porchSpan / 2 - 0.55;
+            for (let ci = 0; ci < porchColCount; ci++) {
+              const oz = -halfSpan + (ci / (porchColCount - 1)) * (halfSpan * 2);
+              buildPorchSupportColumn(pEdgeX, z + oz);
+            }
+          } else {
+            const dirZ = frontSide === "north" ? 1 : -1;
+            const pz = z + dirZ * (d / 2 + porchDepth / 2);
+            const porchRoof = new THREE.Mesh(new THREE.BoxGeometry(porchSpan + 0.4, 0.55, porchDepth + 0.4), roofMat);
+            porchRoof.position.set(x, porchRoofH, pz);
+            porchRoof.castShadow = true;
+            const porchBeam = new THREE.Mesh(new THREE.BoxGeometry(porchSpan + 0.2, 0.42, porchDepth + 0.2), trimMat);
+            porchBeam.position.set(x, porchRoofH - 0.36, pz);
+            const porchFloor = new THREE.Mesh(new THREE.BoxGeometry(porchSpan + 0.5, 0.24, porchDepth + 0.5), trimMat);
+            porchFloor.position.set(x, 0.12, pz);
+            porchFloor.receiveShadow = true;
+            group.add(porchRoof, porchBeam, porchFloor);
+
+            const pEdgeZ = z + dirZ * (d / 2 + porchDepth - 0.45);
+            const halfSpan = porchSpan / 2 - 0.55;
+            for (let ci = 0; ci < porchColCount; ci++) {
+              const ox = -halfSpan + (ci / (porchColCount - 1)) * (halfSpan * 2);
+              buildPorchSupportColumn(x + ox, pEdgeZ);
+            }
+          }
+
+          if (signText) {
+            const signTex = createBannerTexture(signText, "DAARUL MUGHNI AL-MAALIKI 1");
+            const signMesh = new THREE.Mesh(
+              new THREE.PlaneGeometry(Math.min(w * 0.72, 22), 2.4),
+              new THREE.MeshBasicMaterial({ map: signTex })
+            );
+            if (frontSide === "east") {
+              signMesh.position.set(x + w / 2 + 0.38, h - 1.5, z);
+              signMesh.rotation.y = Math.PI / 2;
+            } else if (frontSide === "west") {
+              signMesh.position.set(x - w / 2 - 0.38, h - 1.5, z);
+              signMesh.rotation.y = -Math.PI / 2;
+            } else if (frontSide === "north") {
+              signMesh.position.set(x, h - 1.5, z + d / 2 + 0.38);
+            } else {
+              signMesh.position.set(x, h - 1.5, z - d / 2 - 0.38);
+              signMesh.rotation.y = Math.PI;
+            }
+            group.add(signMesh);
+          }
+
+          scene.add(group);
+        }
+
+        // ==================== ZONASI BANGUNAN KAMPUS RAPI (JARAK AMAN MINIMAL 20-35 M DARI JALAN & ANTAR GEDUNG) ====================
+        // A. Zona Gerbang Selatan (mengapit Boulevard X = 0 yang trotoarnya berada di X = ±10.6)
+        createCampusBuilding({
+          x: -56, z: -288, w: 46, h: 12, d: 28,
+          wallHex: 0xf8fafc, roofHex: 0x065f46, floors: 2,
+          frontSide: "east", pathTarget: -10.6,
+          signText: "SEKRETARIAT PSB & KANTOR PUSAT"
+        });
+        createCampusBuilding({
+          x: 62, z: -288, w: 54, h: 14, d: 34,
+          wallHex: 0xf1f5f9, roofHex: 0x047857, floors: 2,
+          frontSide: "west", pathTarget: 10.6,
+          signText: "AUDITORIUM & AULA AL-MAALIKI"
+        });
+
+        // B. Zona Barat Luar (di sisi barat Jalan Lingkar Barat X = -220, tepi trotoar barat di X = -229.6)
+        // Setiap bangunan diberi jarak antar-dinding minimal 36 meter agar lapang, asri, dan tidak pernah bersinggungan
+        createCampusBuilding({
+          x: -282, z: 48, w: 42, h: 14, d: 32,
+          wallHex: 0xf8fafc, roofHex: 0x065f46, floors: 2,
+          frontSide: "east", pathTarget: -229.6,
+          signText: "PERPUSTAKAAN PUSAT & KITAB KUNING"
+        });
+        createCampusBuilding({
+          x: -282, z: -48, w: 42, h: 13, d: 30,
+          wallHex: 0xecfdf5, roofHex: 0x0f766e, floors: 2,
+          frontSide: "east", pathTarget: -229.6,
+          signText: "GEDUNG TAHFIDZ AL-QUR'AN"
+        });
+        createCampusBuilding({
+          x: -285, z: -152, w: 48, h: 18, d: 34,
+          wallHex: 0xfefce8, roofHex: 0x065f46, floors: 3,
+          frontSide: "east", pathTarget: -229.6,
+          signText: "ASRAMA SANTRI PUTRI AL-ZAHRA"
+        });
+        createCampusBuilding({
+          x: -285, z: -245, w: 48, h: 18, d: 34,
+          wallHex: 0xfefce8, roofHex: 0x047857, floors: 3,
+          frontSide: "east", pathTarget: -229.6,
+          signText: "ASRAMA SANTRI PUTRI KHADIJAH"
+        });
+
+        // C. Zona Timur Luar (di sisi timur Jalan Lingkar Timur X = 220, tepi trotoar timur di X = 229.6)
+        createCampusBuilding({
+          x: 285, z: -38, w: 48, h: 19, d: 38,
+          wallHex: 0xf8fafc, roofHex: 0x065f46, floors: 3,
+          frontSide: "west", pathTarget: 229.6,
+          signText: "GEDUNG MADRASAH TSANAWIYAH / SMP"
+        });
+        createCampusBuilding({
+          x: 285, z: -135, w: 48, h: 19, d: 38,
+          wallHex: 0xf8fafc, roofHex: 0x047857, floors: 3,
+          frontSide: "west", pathTarget: 229.6,
+          signText: "GEDUNG MADRASAH ALIYAH / SMA"
+        });
+
+        // D. Zona Asrama Putra & Math'am (Blok Barat Laut: X: [-210..-10], Z: [199..350], berjarak aman dari Masjid & Jalan Z = 190 & Z = 360)
+        // Asrama Putra Al-Farabi menghadap ke Selatan (menuju Jalan Z = 190, tepi trotoar utara di Z = 199.6)
+        createCampusBuilding({
+          x: -115, z: 245, w: 54, h: 18, d: 32,
+          wallHex: 0xf1f5f9, roofHex: 0x065f46, floors: 3,
+          frontSide: "south", pathTarget: 199.6,
+          signText: "ASRAMA SANTRI PUTRA AL-FARABI"
+        });
+        // Math'am & Dapur Umum menghadap ke Utara (menuju Jalan Lingkar Paling Utara Z = 360, tepi trotoar selatan di Z = 350.4)
+        createCampusBuilding({
+          x: -115, z: 312, w: 54, h: 14, d: 28,
+          wallHex: 0xecfdf5, roofHex: 0x0f766e, floors: 2,
+          frontSide: "north", pathTarget: 350.4,
+          signText: "MATH'AM & DAPUR UMUM SANTRI"
+        });
+
+        // 6. Masjid Jami' Daarul Mughni Al-Maaliki 1 (Terhubung mulus dengan Boulevard Z = 248 & Jalan Lingkar Utara Z = 360)
+        const mosqueGroup = new THREE.Group();
+        const mosquePlazaTex = createConblockTexture("#e2e8f0", "#64748b", "#cbd5e1");
+        mosquePlazaTex.repeat.set(16, 16);
+        const mosquePlaza = new THREE.Mesh(
+          new THREE.PlaneGeometry(78, 84),
+          new THREE.MeshStandardMaterial({ map: mosquePlazaTex, roughness: 0.75 })
+        );
+        mosquePlaza.rotation.x = -Math.PI / 2;
+        mosquePlaza.position.set(0, 0.04, 290);
+        mosqueGroup.add(mosquePlaza);
+        addConnectorPath(0, 332, 0, 350.4, 8);
+
+        const mosqueBody = new THREE.Mesh(
+          new THREE.BoxGeometry(52, 16, 44),
+          new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 })
+        );
+        mosqueBody.position.set(0, 8, 296);
+        mosqueBody.castShadow = true;
+        mosqueGroup.add(mosqueBody);
+        colliders.push({ minX: -26.5, maxX: 26.5, minZ: 273.5, maxZ: 318.5 });
+
+        // Atap Serambi Depan Masjid dengan Tiang Penyangga Berumpak
+        const mPorchRoof = new THREE.Mesh(new THREE.BoxGeometry(34, 0.65, 6.5), emeraldArchMat);
+        mPorchRoof.position.set(0, 6.2, 271.0);
+        mPorchRoof.castShadow = true;
+        mosqueGroup.add(mPorchRoof);
+        [-15, -7.5, 0, 7.5, 15].forEach((mpx) => {
+          const mCol = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 5.9, 14), pillarMat);
+          mCol.position.set(mpx, 2.95, 268.3);
+          mCol.castShadow = true;
+          const mBase = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.5, 0.95), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+          mBase.position.set(mpx, 0.25, 268.3);
+          mosqueGroup.add(mCol, mBase);
+        });
+
+        const mDoorL = new THREE.Mesh(new THREE.BoxGeometry(2.6, 4.6, 0.4), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+        mDoorL.position.set(-1.35, 2.3, 273.9);
+        const mDoorR = mDoorL.clone();
+        mDoorR.position.set(1.35, 2.3, 273.9);
+        mosqueGroup.add(mDoorL, mDoorR);
+
+        const mGlassMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.2, metalness: 0.5 });
+        [-18, -11, 11, 18].forEach((mwx) => {
+          const mWin = new THREE.Mesh(new THREE.BoxGeometry(2.8, 4.2, 0.3), mGlassMat);
+          mWin.position.set(mwx, 4.2, 273.9);
+          const mWinTop = new THREE.Mesh(new THREE.BoxGeometry(2.8, 3.4, 0.3), mGlassMat);
+          mWinTop.position.set(mwx, 11.2, 273.9);
+          mosqueGroup.add(mWin, mWinTop);
+        });
+
+        const mainDome = new THREE.Mesh(
+          new THREE.SphereGeometry(13, 32, 20, 0, Math.PI * 2, 0, Math.PI / 2),
+          new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.35, metalness: 0.2 })
+        );
+        mainDome.position.set(0, 16, 296);
+        const domeSpire = new THREE.Mesh(new THREE.ConeGeometry(0.8, 4.5, 12), goldMat);
+        domeSpire.position.set(0, 30.5, 296);
+        mosqueGroup.add(mainDome, domeSpire);
+
+        [-30, 30].forEach((mx) => {
+          const minaret = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.7, 36, 16), pillarMat);
+          minaret.position.set(mx, 18, 277);
+          minaret.castShadow = true;
+          const mDome = new THREE.Mesh(new THREE.SphereGeometry(2.4, 20, 14), goldMat);
+          mDome.position.set(mx, 36.8, 277);
+          mosqueGroup.add(minaret, mDome);
+        });
+        scene.add(mosqueGroup);
+
+        // 7. Zona Simulasi Parit Khandaq (Sektor Timur Laut, di sisi timur Jalan X = 220, tepi trotoar X = 229.6)
+        const khandaqWallMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+        const khandaqTrench = new THREE.Mesh(
+          new THREE.PlaneGeometry(58, 12),
+          new THREE.MeshStandardMaterial({ color: 0x291d12, roughness: 0.95 })
+        );
+        khandaqTrench.rotation.x = -Math.PI / 2;
+        khandaqTrench.position.set(275, 0.03, 240);
+        const sandbagN = new THREE.Mesh(new THREE.BoxGeometry(58, 2.2, 2.6), khandaqWallMat);
+        sandbagN.position.set(275, 1.1, 247);
+        const sandbagS = new THREE.Mesh(new THREE.BoxGeometry(58, 1.8, 2.4), khandaqWallMat);
+        sandbagS.position.set(275, 0.9, 233);
+        scene.add(khandaqTrench, sandbagN, sandbagS);
+        addConnectorPath(229.6, 225, 255, 225, 6);
+
+        // ==================== 8. KOMPLEKS OLAHRAGA STANDAR DUNIA NYATA (RAPI & BEBAS TABRAKAN JALAN) ====================
+        // Area Blok Olahraga Timur Laut: X: [44 .. 208] (berjarak min 5m dari Plaza Masjid X=39 dan Jalan Timur X=210.4), Z: [204 .. 346] (berjarak min 4.4m dari Jalan Z=190 dan Z=360)
+
+        // A. LAPANGAN SEPAK BOLA STANDAR FIFA (Pusat di X = 126, Z = 275 -> X: [48 .. 204], Z: [223 .. 327])
+        const sCx = 126;
+        const sCz = 275;
+        const sPitchW = 144;
+        const sPitchD = 92;
+
+        const soccerBorderTex = createConblockTexture("#cbd5e1", "#64748b", "#94a3b8");
+        soccerBorderTex.repeat.set(32, 22);
+        const soccerConblockPad = new THREE.Mesh(
+          new THREE.PlaneGeometry(sPitchW + 12, sPitchD + 12),
+          new THREE.MeshStandardMaterial({ map: soccerBorderTex, roughness: 0.78 })
+        );
+        soccerConblockPad.rotation.x = -Math.PI / 2;
+        soccerConblockPad.position.set(sCx, 0.032, sCz);
+        soccerConblockPad.receiveShadow = true;
+        scene.add(soccerConblockPad);
+        // Jalur Conblock penghubung ke Jalan Melintang Utara (tepi trotoar Z = 199.6) & Jalan Lingkar Utara (tepi trotoar Z = 350.4)
+        addConnectorPath(sCx, 199.6, sCx, sCz - (sPitchD / 2 + 6), 8);
+        addConnectorPath(sCx, sCz + (sPitchD / 2 + 6), sCx, 350.4, 8);
+
+        // Rumput Belang Dua Warna
+        const stripeCount = 12;
+        const stripeW = sPitchW / stripeCount;
+        for (let i = 0; i < stripeCount; i++) {
+          const stripeMat = new THREE.MeshStandardMaterial({
+            color: i % 2 === 0 ? 0x16a34a : 0x15803d,
+            roughness: 0.82
+          });
+          const stripe = new THREE.Mesh(new THREE.PlaneGeometry(stripeW, sPitchD), stripeMat);
+          stripe.rotation.x = -Math.PI / 2;
+          stripe.position.set(sCx - sPitchW / 2 + stripeW * (i + 0.5), 0.042, sCz);
+          stripe.receiveShadow = true;
+          scene.add(stripe);
+        }
+
+        const halfW = sPitchW / 2 - 2; // 70
+        const halfD = sPitchD / 2 - 2; // 44
+        const penBoxW = 24;
+        const penBoxD = 56;
+        const goalBoxW = 8.5;
+        const goalBoxD = 26;
+
+        [
+          [sCx, sCz - halfD, halfW * 2, 0.38],
+          [sCx, sCz + halfD, halfW * 2, 0.38],
+          [sCx - halfW, sCz, 0.38, halfD * 2],
+          [sCx + halfW, sCz, 0.38, halfD * 2],
+          [sCx, sCz, 0.38, halfD * 2],
+          [sCx - halfW + penBoxW, sCz, 0.36, penBoxD],
+          [sCx - halfW + penBoxW / 2, sCz - penBoxD / 2, penBoxW, 0.36],
+          [sCx - halfW + penBoxW / 2, sCz + penBoxD / 2, penBoxW, 0.36],
+          [sCx - halfW + goalBoxW, sCz, 0.34, goalBoxD],
+          [sCx - halfW + goalBoxW / 2, sCz - goalBoxD / 2, goalBoxW, 0.34],
+          [sCx - halfW + goalBoxW / 2, sCz + goalBoxD / 2, goalBoxW, 0.34],
+          [sCx + halfW - penBoxW, sCz, 0.36, penBoxD],
+          [sCx + halfW - penBoxW / 2, sCz - penBoxD / 2, penBoxW, 0.36],
+          [sCx + halfW - penBoxW / 2, sCz + penBoxD / 2, penBoxW, 0.36],
+          [sCx + halfW - goalBoxW, sCz, 0.34, goalBoxD],
+          [sCx + halfW - goalBoxW / 2, sCz - goalBoxD / 2, goalBoxW, 0.34],
+          [sCx + halfW - goalBoxW / 2, sCz + goalBoxD / 2, goalBoxW, 0.34]
+        ].forEach(([lx, lz, lw, ld]) => {
+          const line = new THREE.Mesh(new THREE.PlaneGeometry(lw, ld), lineMat);
+          line.rotation.x = -Math.PI / 2;
+          line.position.set(lx, 0.056, lz);
+          scene.add(line);
+        });
+
+        const sCircle = new THREE.Mesh(
+          new THREE.RingGeometry(13.2, 13.7, 40),
+          new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+        );
+        sCircle.rotation.x = -Math.PI / 2;
+        sCircle.position.set(sCx, 0.06, sCz);
+        const sCenterDot = new THREE.Mesh(new THREE.CircleGeometry(0.75, 16), lineMat);
+        sCenterDot.rotation.x = -Math.PI / 2;
+        sCenterDot.position.set(sCx, 0.062, sCz);
+        scene.add(sCircle, sCenterDot);
+
+        [-1, 1].forEach((sideDir) => {
+          const penSpotX = sCx + sideDir * (halfW - 16);
+          const penDot = new THREE.Mesh(new THREE.CircleGeometry(0.52, 14), lineMat);
+          penDot.rotation.x = -Math.PI / 2;
+          penDot.position.set(penSpotX, 0.062, sCz);
+
+          const arcThetaStart = sideDir === -1 ? -0.92 : Math.PI - 0.92;
+          const penArc = new THREE.Mesh(
+            new THREE.RingGeometry(13.2, 13.65, 24, 1, arcThetaStart, 1.84),
+            new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+          );
+          penArc.rotation.x = -Math.PI / 2;
+          penArc.position.set(penSpotX, 0.06, sCz);
+          scene.add(penDot, penArc);
+        });
+
+        const cornerFlagMat = new THREE.MeshStandardMaterial({ color: 0xfacc15 });
+        [
+          [sCx - halfW, sCz - halfD],
+          [sCx + halfW, sCz - halfD],
+          [sCx - halfW, sCz + halfD],
+          [sCx + halfW, sCz + halfD]
+        ].forEach(([cxCorner, czCorner]) => {
+          const cPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.4, 8), pillarMat);
+          cPole.position.set(cxCorner, 1.2, czCorner);
+          const cFlag = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.42, 0.05), cornerFlagMat);
+          cFlag.position.set(cxCorner + 0.32, 2.15, czCorner);
+          scene.add(cPole, cFlag);
+        });
+
+        [-24, 24].forEach((bxOff) => {
+          const benchGroup = new THREE.Group();
+          const seat = new THREE.Mesh(new THREE.BoxGeometry(10.5, 0.3, 1.2), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+          seat.position.set(0, 0.72, 0);
+          const shelterRoof = new THREE.Mesh(new THREE.BoxGeometry(11.0, 0.22, 2.2), new THREE.MeshStandardMaterial({ color: 0x0f766e }));
+          shelterRoof.position.set(0, 2.8, -0.25);
+          [-5.0, 0, 5.0].forEach((px) => {
+            const p = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 2.8, 8), pillarMat);
+            p.position.set(px, 1.4, -1.1);
+            benchGroup.add(p);
+          });
+          benchGroup.add(seat, shelterRoof);
+          benchGroup.position.set(sCx + bxOff, 0, sCz - halfD - 2.6);
+          scene.add(benchGroup);
+        });
+
+        const soccerBallMesh = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(0.46, 1),
+          new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 })
+        );
+        soccerBallMesh.position.set(sCx, 0.46, sCz);
+        soccerBallMesh.castShadow = true;
+        scene.add(soccerBallMesh);
+
+        const goalPostMat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.3, roughness: 0.35 });
+        const netGridMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc, wireframe: true, transparent: true, opacity: 0.65 });
+        const goalHalfSpan = 6.1;
+        const goalH = 4.05;
+        const goalDepth = 3.2;
+
+        [sCx - halfW, sCx + halfW].forEach((gx) => {
+          const outDir = gx < sCx ? -1 : 1;
+          const postL = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, goalH, 12), goalPostMat);
+          postL.position.set(gx, goalH / 2, sCz - goalHalfSpan);
+          const postR = postL.clone();
+          postR.position.set(gx, goalH / 2, sCz + goalHalfSpan);
+          const crossBar = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, goalHalfSpan * 2 + 0.32, 12), goalPostMat);
+          crossBar.rotation.x = Math.PI / 2;
+          crossBar.position.set(gx, goalH, sCz);
+
+          const backPostL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, goalH, 10), goalPostMat);
+          backPostL.position.set(gx + outDir * goalDepth, goalH / 2, sCz - goalHalfSpan);
+          const backPostR = backPostL.clone();
+          backPostR.position.set(gx + outDir * goalDepth, goalH / 2, sCz + goalHalfSpan);
+          const backBar = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, goalHalfSpan * 2, 10), goalPostMat);
+          backBar.rotation.x = Math.PI / 2;
+          backBar.position.set(gx + outDir * goalDepth, goalH, sCz);
+
+          const netBack = new THREE.Mesh(new THREE.PlaneGeometry(goalHalfSpan * 2, goalH, 18, 7), netGridMat);
+          netBack.rotation.y = Math.PI / 2;
+          netBack.position.set(gx + outDir * goalDepth, goalH / 2, sCz);
+          const netTop = new THREE.Mesh(new THREE.PlaneGeometry(goalDepth, goalHalfSpan * 2, 6, 18), netGridMat);
+          netTop.rotation.x = Math.PI / 2;
+          netTop.position.set(gx + outDir * (goalDepth / 2), goalH, sCz);
+          const netSideL = new THREE.Mesh(new THREE.PlaneGeometry(goalDepth, goalH, 6, 7), netGridMat);
+          netSideL.position.set(gx + outDir * (goalDepth / 2), goalH / 2, sCz - goalHalfSpan);
+          const netSideR = netSideL.clone();
+          netSideR.position.set(gx + outDir * (goalDepth / 2), goalH / 2, sCz + goalHalfSpan);
+
+          colliders.push({ minX: gx - 0.35, maxX: gx + 0.35, minZ: sCz - goalHalfSpan - 0.35, maxZ: sCz - goalHalfSpan + 0.35 });
+          colliders.push({ minX: gx - 0.35, maxX: gx + 0.35, minZ: sCz + goalHalfSpan - 0.35, maxZ: sCz + goalHalfSpan + 0.35 });
+
+          scene.add(postL, postR, crossBar, backPostL, backPostR, backBar, netBack, netTop, netSideL, netSideR);
+        });
+
+        // B. LAPANGAN BASKET STANDAR FIBA (Blok Tengah-Timur: X: [34 .. 86], Z: [118 .. 149])
+        const bbCx = 60;
+        const bbCz = 133.5;
+        const bbCourtW = 46;
+        const bbCourtD = 25;
+
+        const bballBorderTex = createConblockTexture("#cbd5e1", "#64748b", "#94a3b8");
+        bballBorderTex.repeat.set(14, 9);
+        const bballConblockPad = new THREE.Mesh(
+          new THREE.PlaneGeometry(bbCourtW + 6, bbCourtD + 6),
+          new THREE.MeshStandardMaterial({ map: bballBorderTex, roughness: 0.78 })
+        );
+        bballConblockPad.rotation.x = -Math.PI / 2;
+        bballConblockPad.position.set(bbCx, 0.032, bbCz);
+        bballConblockPad.receiveShadow = true;
+        scene.add(bballConblockPad);
+        addConnectorPath(bbCx, bbCz + bbCourtD / 2 + 3, bbCx, 180.4, 6.5);
+
+        const bballCourt = new THREE.Mesh(
+          new THREE.PlaneGeometry(bbCourtW, bbCourtD),
+          new THREE.MeshStandardMaterial({ color: 0xc2410c, roughness: 0.72 })
+        );
+        bballCourt.rotation.x = -Math.PI / 2;
+        bballCourt.position.set(bbCx, 0.042, bbCz);
+        bballCourt.receiveShadow = true;
+        scene.add(bballCourt);
+
+        const bbHalfW = bbCourtW / 2 - 0.8; // 22.2
+        const bbHalfD = bbCourtD / 2 - 0.8; // 11.7
+        [
+          [bbCx, bbCz - bbHalfD, bbHalfW * 2, 0.28],
+          [bbCx, bbCz + bbHalfD, bbHalfW * 2, 0.28],
+          [bbCx - bbHalfW, bbCz, 0.28, bbHalfD * 2],
+          [bbCx + bbHalfW, bbCz, 0.28, bbHalfD * 2],
+          [bbCx, bbCz, 0.28, bbHalfD * 2]
+        ].forEach(([lx, lz, lw, ld]) => {
+          const line = new THREE.Mesh(new THREE.PlaneGeometry(lw, ld), lineMat);
+          line.rotation.x = -Math.PI / 2;
+          line.position.set(lx, 0.056, lz);
+          scene.add(line);
+        });
+
+        const bbMidCircle = new THREE.Mesh(
+          new THREE.RingGeometry(2.9, 3.25, 32),
+          new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+        );
+        bbMidCircle.rotation.x = -Math.PI / 2;
+        bbMidCircle.position.set(bbCx, 0.06, bbCz);
+        scene.add(bbMidCircle);
+
+        [-1, 1].forEach((sideDir) => {
+          const baselineX = bbCx + sideDir * bbHalfW;
+          const keyLen = 9.5;
+          const keyW = 8.0;
+          const keyCenterX = baselineX - sideDir * (keyLen / 2);
+
+          const keyFill = new THREE.Mesh(
+            new THREE.PlaneGeometry(keyLen, keyW),
+            new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.7 })
+          );
+          keyFill.rotation.x = -Math.PI / 2;
+          keyFill.position.set(keyCenterX, 0.05, bbCz);
+
+          const keyTopLine = new THREE.Mesh(new THREE.PlaneGeometry(keyLen, 0.26), lineMat);
+          keyTopLine.rotation.x = -Math.PI / 2;
+          keyTopLine.position.set(keyCenterX, 0.058, bbCz - keyW / 2);
+          const keyBotLine = keyTopLine.clone();
+          keyBotLine.position.set(keyCenterX, 0.058, bbCz + keyW / 2);
+          const ftLine = new THREE.Mesh(new THREE.PlaneGeometry(0.26, keyW), lineMat);
+          ftLine.rotation.x = -Math.PI / 2;
+          ftLine.position.set(baselineX - sideDir * keyLen, 0.058, bbCz);
+
+          const ftCircle = new THREE.Mesh(
+            new THREE.RingGeometry(2.75, 3.0, 28),
+            new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+          );
+          ftCircle.rotation.x = -Math.PI / 2;
+          ftCircle.position.set(baselineX - sideDir * keyLen, 0.06, bbCz);
+
+          const tpRadius = 11.1;
+          const tpTheta = sideDir === -1 ? -Math.PI / 2 : Math.PI / 2;
+          const tpArc = new THREE.Mesh(
+            new THREE.RingGeometry(tpRadius - 0.26, tpRadius, 36, 1, tpTheta, Math.PI),
+            new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+          );
+          tpArc.rotation.x = -Math.PI / 2;
+          tpArc.position.set(baselineX - sideDir * 2.5, 0.06, bbCz);
+
+          scene.add(keyFill, keyTopLine, keyBotLine, ftLine, ftCircle, tpArc);
+        });
+
+        const basketBallMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.39, 16, 16),
+          new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.55 })
+        );
+        basketBallMesh.position.set(bbCx, 0.4, bbCz);
+        basketBallMesh.castShadow = true;
+        scene.add(basketBallMesh);
+
+        const basketNetMat = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true });
+        [bbCx - bbHalfW, bbCx + bbHalfW].forEach((bx) => {
+          const inDir = bx < bbCx ? 1 : -1;
+          const poleX = bx - inDir * 1.1;
+          const poleBase = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.9, 1.3), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+          poleBase.position.set(poleX, 0.45, bbCz);
+          const poleB = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 6.2, 12), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+          poleB.position.set(poleX, 3.1, bbCz);
+          const armB = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.26, 0.26), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+          armB.position.set(bx + inDir * 0.1, 5.65, bbCz);
+
+          const boardX = bx + inDir * 1.35;
+          const backboard = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.75, 2.95), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+          backboard.position.set(boardX, 5.65, bbCz);
+          const boardSquare = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.72, 0.98), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+          boardSquare.position.set(boardX, 5.4, bbCz);
+
+          const rimX = boardX + inDir * 0.75;
+          const rim = new THREE.Mesh(
+            new THREE.TorusGeometry(0.68, 0.06, 10, 22),
+            new THREE.MeshStandardMaterial({ color: 0xf97316, metalness: 0.4 })
+          );
+          rim.rotation.x = Math.PI / 2;
+          rim.position.set(rimX, 5.05, bbCz);
+
+          const basketNet = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.7, 0.42, 1.0, 14, 3, true),
+            basketNetMat
+          );
+          basketNet.position.set(rimX, 4.55, bbCz);
+
+          colliders.push({ minX: poleX - 0.75, maxX: poleX + 0.75, minZ: bbCz - 0.75, maxZ: bbCz + 0.75 });
+          scene.add(poleBase, poleB, armB, backboard, boardSquare, rim, basketNet);
+        });
+
+        // C. LAPANGAN VOLI STANDAR FIVB (Blok Tengah-Timur: X: [125 .. 163], Z: [122 .. 145], berjarak 39m dari Basket)
+        const vCx = 144;
+        const vCz = 133.5;
+        const vCourtW = 30;
+        const vCourtD = 15;
+
+        const volleyBorderTex = createConblockTexture("#cbd5e1", "#64748b", "#94a3b8");
+        volleyBorderTex.repeat.set(10, 6);
+        const volleyConblockPad = new THREE.Mesh(
+          new THREE.PlaneGeometry(vCourtW + 8, vCourtD + 8),
+          new THREE.MeshStandardMaterial({ map: volleyBorderTex, roughness: 0.78 })
+        );
+        volleyConblockPad.rotation.x = -Math.PI / 2;
+        volleyConblockPad.position.set(vCx, 0.032, vCz);
+        volleyConblockPad.receiveShadow = true;
+        scene.add(volleyConblockPad);
+        addConnectorPath(vCx, vCz + vCourtD / 2 + 4, vCx, 180.4, 6.0);
+        addConnectorPath(bbCx + bbCourtW / 2 + 3, bbCz, vCx - (vCourtW / 2 + 4), vCz, 5.5);
+
+        const volleyFreeZone = new THREE.Mesh(
+          new THREE.PlaneGeometry(vCourtW + 4, vCourtD + 4),
+          new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.72 })
+        );
+        volleyFreeZone.rotation.x = -Math.PI / 2;
+        volleyFreeZone.position.set(vCx, 0.04, vCz);
+        volleyFreeZone.receiveShadow = true;
+        scene.add(volleyFreeZone);
+
+        const volleyCourt = new THREE.Mesh(
+          new THREE.PlaneGeometry(vCourtW, vCourtD),
+          new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.72 })
+        );
+        volleyCourt.rotation.x = -Math.PI / 2;
+        volleyCourt.position.set(vCx, 0.046, vCz);
+        volleyCourt.receiveShadow = true;
+        scene.add(volleyCourt);
+
+        const vHalfW = vCourtW / 2; // 15
+        const vHalfD = vCourtD / 2; // 7.5
+        [
+          [vCx, vCz - vHalfD, vCourtW, 0.25],
+          [vCx, vCz + vHalfD, vCourtW, 0.25],
+          [vCx - vHalfW, vCz, 0.25, vCourtD],
+          [vCx + vHalfW, vCz, 0.25, vCourtD],
+          [vCx, vCz, 0.25, vCourtD],
+          [vCx - 5.0, vCz, 0.22, vCourtD],
+          [vCx + 5.0, vCz, 0.22, vCourtD]
+        ].forEach(([lx, lz, lw, ld]) => {
+          const line = new THREE.Mesh(new THREE.PlaneGeometry(lw, ld), lineMat);
+          line.rotation.x = -Math.PI / 2;
+          line.position.set(lx, 0.058, lz);
+          scene.add(line);
+        });
+
+        const vPoleMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5 });
+        const vPoleL = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 4.35, 12), vPoleMat);
+        vPoleL.position.set(vCx, 2.175, vCz - vHalfD - 1.1);
+        const vPoleR = vPoleL.clone();
+        vPoleR.position.set(vCx, 2.175, vCz + vHalfD + 1.1);
+
+        const volleyNetMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(vCourtD + 0.8, 1.65, 24, 6),
+          new THREE.MeshBasicMaterial({ color: 0xf8fafc, wireframe: true })
+        );
+        volleyNetMesh.rotation.y = Math.PI / 2;
+        volleyNetMesh.position.set(vCx, 3.2, vCz);
+
+        const volleyTopTape = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, vCourtD + 1.0), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+        volleyTopTape.position.set(vCx, 4.02, vCz);
+        const volleyBotTape = volleyTopTape.clone();
+        volleyBotTape.position.set(vCx, 2.38, vCz);
+
+        const antennaMat = new THREE.MeshStandardMaterial({ color: 0xef4444 });
+        const antL = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 2.3, 8), antennaMat);
+        antL.position.set(vCx, 3.85, vCz - vHalfD);
+        const antR = antL.clone();
+        antR.position.set(vCx, 3.85, vCz + vHalfD);
+
+        const refChairGroup = new THREE.Group();
+        const refMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0 });
+        [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]].forEach(([lx, lz]) => {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 2.75, 8), refMat);
+          leg.position.set(lx, 1.375, lz);
+          refChairGroup.add(leg);
+        });
+        const refSeat = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.16, 0.95), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+        refSeat.position.set(0, 2.75, 0);
+        refChairGroup.add(refSeat);
+        refChairGroup.position.set(vCx, 0, vCz - vHalfD - 2.3);
+
+        colliders.push({ minX: vCx - 0.8, maxX: vCx + 0.8, minZ: vCz - vHalfD - 3.0, maxZ: vCz - vHalfD - 1.6 });
+        colliders.push({ minX: vCx - 0.4, maxX: vCx + 0.4, minZ: vCz - vHalfD - 1.5, maxZ: vCz - vHalfD - 0.7 });
+        colliders.push({ minX: vCx - 0.4, maxX: vCx + 0.4, minZ: vCz + vHalfD + 0.7, maxZ: vCz + vHalfD + 1.5 });
+
+        const volleyBallMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.34, 16, 16),
+          new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.45 })
+        );
+        volleyBallMesh.position.set(vCx - 2.2, 0.34, vCz);
+        scene.add(vPoleL, vPoleR, volleyNetMesh, volleyTopTape, volleyBotTape, antL, antR, refChairGroup, volleyBallMesh);
+
+        // D. LAPANGAN BADMINTON GANDA STANDAR BWF (Blok Tengah-Timur: X: [86 .. 114], Z: [47 .. 63])
+        const bdCx = 100;
+        const bdCz = 55;
+        const bdCourtW = 22.2;
+        const bdCourtD = 10.1;
+
+        const badmBorderTex = createConblockTexture("#cbd5e1", "#64748b", "#94a3b8");
+        badmBorderTex.repeat.set(8, 5);
+        const badmConblockPad = new THREE.Mesh(
+          new THREE.PlaneGeometry(bdCourtW + 6, bdCourtD + 6),
+          new THREE.MeshStandardMaterial({ map: badmBorderTex, roughness: 0.78 })
+        );
+        badmConblockPad.rotation.x = -Math.PI / 2;
+        badmConblockPad.position.set(bdCx, 0.032, bdCz);
+        badmConblockPad.receiveShadow = true;
+        scene.add(badmConblockPad);
+        addConnectorPath(bdCx, bdCz - (bdCourtD / 2 + 3), bdCx, 9.6, 5.5);
+        addConnectorPath(bdCx, bdCz + (bdCourtD / 2 + 3), bbCx, bbCz - (bbCourtD / 2 + 3), 5.5);
+
+        const badmMat = new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.68 });
+        const badmCourt = new THREE.Mesh(new THREE.PlaneGeometry(bdCourtW, bdCourtD), badmMat);
+        badmCourt.rotation.x = -Math.PI / 2;
+        badmCourt.position.set(bdCx, 0.044, bdCz);
+        badmCourt.receiveShadow = true;
+        scene.add(badmCourt);
+
+        const bdHalfW = bdCourtW / 2; // 11.1
+        const bdHalfD = bdCourtD / 2; // 5.05
+        const bdInnerD = bdHalfD - 0.76;
+        const bdShortServe = 3.28;
+        const bdLongServeDoubles = bdHalfW - 1.26;
+
+        [
+          [bdCx, bdCz - bdHalfD, bdCourtW, 0.16],
+          [bdCx, bdCz + bdHalfD, bdCourtW, 0.16],
+          [bdCx - bdHalfW, bdCz, 0.16, bdCourtD],
+          [bdCx + bdHalfW, bdCz, 0.16, bdCourtD],
+          [bdCx, bdCz - bdInnerD, bdCourtW, 0.15],
+          [bdCx, bdCz + bdInnerD, bdCourtW, 0.15],
+          [bdCx - bdShortServe, bdCz, 0.15, bdCourtD],
+          [bdCx + bdShortServe, bdCz, 0.15, bdCourtD],
+          [bdCx - bdLongServeDoubles, bdCz, 0.15, bdCourtD],
+          [bdCx + bdLongServeDoubles, bdCz, 0.15, bdCourtD],
+          [bdCx - (bdHalfW + bdShortServe) / 2, bdCz, bdHalfW - bdShortServe, 0.15],
+          [bdCx + (bdHalfW + bdShortServe) / 2, bdCz, bdHalfW - bdShortServe, 0.15]
+        ].forEach(([lx, lz, lw, ld]) => {
+          const line = new THREE.Mesh(new THREE.PlaneGeometry(lw, ld), lineMat);
+          line.rotation.x = -Math.PI / 2;
+          line.position.set(lx, 0.056, lz);
+          scene.add(line);
+        });
+
+        const bdPoleL = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 2.62, 10), vPoleMat);
+        bdPoleL.position.set(bdCx, 1.31, bdCz - bdHalfD - 0.35);
+        const bdPoleR = bdPoleL.clone();
+        bdPoleR.position.set(bdCx, 1.31, bdCz + bdHalfD + 0.35);
+
+        const bdNetMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(bdCourtD + 0.5, 1.25, 22, 5),
+          new THREE.MeshBasicMaterial({ color: 0xf8fafc, wireframe: true })
+        );
+        bdNetMesh.rotation.y = Math.PI / 2;
+        bdNetMesh.position.set(bdCx, 1.92, bdCz);
+
+        const bdTopTape = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, bdCourtD + 0.7), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+        bdTopTape.position.set(bdCx, 2.56, bdCz);
+        const bdBotTape = bdTopTape.clone();
+        bdBotTape.position.set(bdCx, 1.3, bdCz);
+
+        const shuttleGroup = new THREE.Group();
+        const cork = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 10), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+        const feathers = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.32, 12, 1, true), new THREE.MeshStandardMaterial({ color: 0xf8fafc, side: THREE.DoubleSide }));
+        feathers.position.y = 0.18;
+        shuttleGroup.add(cork, feathers);
+        shuttleGroup.position.set(bdCx - 1.5, 0.14, bdCz + 0.8);
+
+        colliders.push({ minX: bdCx - 0.3, maxX: bdCx + 0.3, minZ: bdCz - bdHalfD - 0.65, maxZ: bdCz - bdHalfD - 0.05 });
+        colliders.push({ minX: bdCx - 0.3, maxX: bdCx + 0.3, minZ: bdCz + bdHalfD + 0.05, maxZ: bdCz + bdHalfD + 0.65 });
+
+        scene.add(bdPoleL, bdPoleR, bdNetMesh, bdTopTape, bdBotTape, shuttleGroup);
+
+        // E. Kolam Renang Santri (Blok Tengah-Barat: X: [-141 .. -89], Z: [83 .. 117])
+        const poolDeckTex = createConblockTexture("#e2e8f0", "#94a3b8", "#cbd5e1");
+        poolDeckTex.repeat.set(12, 8);
+        const poolDeck = new THREE.Mesh(
+          new THREE.PlaneGeometry(52, 34),
+          new THREE.MeshStandardMaterial({ map: poolDeckTex, roughness: 0.7 })
+        );
+        poolDeck.rotation.x = -Math.PI / 2;
+        poolDeck.position.set(-115, 0.04, 100);
+        const poolWater = new THREE.Mesh(
+          new THREE.PlaneGeometry(40, 22),
+          new THREE.MeshStandardMaterial({ color: 0x06b6d4, roughness: 0.15, metalness: 0.3 })
+        );
+        poolWater.rotation.x = -Math.PI / 2;
+        poolWater.position.set(-115, 0.07, 100);
+        scene.add(poolDeck, poolWater);
+        addConnectorPath(-115, 117, -115, 180.4, 6.5);
+
+        // 9. Pepohonan Rindang di Sepanjang Boulevard & Taman Kampus (Dengan jarak aman dari jalan, bangunan, & lapangan)
+        const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.85 });
+        const leafMat1 = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.75 });
+        const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.78 });
+
+        function addTree(tx, tz, scale) {
+          const s = scale || 1;
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.45 * s, 0.65 * s, 4.5 * s, 10), trunkMat);
+          trunk.position.set(tx, 2.25 * s, tz);
+          trunk.castShadow = true;
+          const crown1 = new THREE.Mesh(new THREE.DodecahedronGeometry(3.2 * s, 1), leafMat1);
+          crown1.position.set(tx, 5.8 * s, tz);
+          crown1.castShadow = true;
+          const crown2 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.3 * s, 1), leafMat2);
+          crown2.position.set(tx + 0.9 * s, 7.2 * s, tz - 0.6 * s);
+          scene.add(trunk, crown1, crown2);
+          colliders.push({ minX: tx - 0.8, maxX: tx + 0.8, minZ: tz - 0.8, maxZ: tz + 0.8 });
+        }
+
+        // Deretan Pohon di Luar Trotoar Boulevard Tengah (X = ±15.5, jarak aman 5m dari trotoar)
+        for (let z = -325; z <= 230; z += 42) {
+          if (Math.abs(z + 105) < 56 || Math.abs(z) < 18 || Math.abs(z - 190) < 18 || Math.abs(z + 288) < 28) continue;
+          addTree(-15.5, z, 1.05);
+          addTree(15.5, z, 1.05);
+        }
+        // Pohon Taman di Ruang Terbuka Hijau Blok
+        [
+          [-165, -55], [-165, 45], [-60, 45], [-175, 145],
+          [175, -55], [175, 45], [32, 45], [185, 145],
+          [-185, 240], [-185, 315], [-55, 315]
+        ].forEach(([tx, tz]) => addTree(tx, tz, 1.2));
+
+        // ==================== 10. FASILITAS SEKOLAH INTERNASIONAL & TATA KELOLA ESTETIK ====================
+        // A. Bundaran Air Mancur Estetik Pusat Kampus (0, 0)
+        const fountainGroup = new THREE.Group();
+        const marbleRimMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.42 });
+        const poolFloorMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.52 });
+        const waterMat = new THREE.MeshStandardMaterial({
+          color: 0x38bdf8,
+          roughness: 0.14,
+          metalness: 0.35,
+          transparent: true,
+          opacity: 0.85
+        });
+
+        const fountainDeck = new THREE.Mesh(new THREE.CylinderGeometry(15.5, 16.0, 0.18, 36), marbleRimMat);
+        fountainDeck.position.set(0, 0.09, 0);
+        fountainDeck.receiveShadow = true;
+
+        const fountainWall = new THREE.Mesh(new THREE.CylinderGeometry(11.4, 11.8, 1.05, 36), marbleRimMat);
+        fountainWall.position.set(0, 0.525, 0);
+        fountainWall.castShadow = true;
+
+        const fountainFloor = new THREE.Mesh(new THREE.CylinderGeometry(10.6, 10.6, 0.8, 32), poolFloorMat);
+        fountainFloor.position.set(0, 0.42, 0);
+
+        const fountainWater = new THREE.Mesh(new THREE.CylinderGeometry(10.7, 10.7, 0.14, 32), waterMat);
+        fountainWater.position.set(0, 0.88, 0);
+
+        [
+          { rTop: 3.2, rBot: 3.8, h: 1.5, y: 1.65 },
+          { rTop: 1.9, rBot: 2.4, h: 1.3, y: 3.0 },
+          { rTop: 0.85, rBot: 1.25, h: 1.15, y: 4.2 }
+        ].forEach((tier) => {
+          const m = new THREE.Mesh(new THREE.CylinderGeometry(tier.rTop, tier.rBot, tier.h, 24), marbleRimMat);
+          m.position.set(0, tier.y, 0);
+          m.castShadow = true;
+          fountainGroup.add(m);
+        });
+
+        const fountainCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 1.2, 16), goldMat);
+        fountainCrown.position.set(0, 5.3, 0);
+        const fountainOrb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.42, 16, 16),
+          new THREE.MeshBasicMaterial({ color: 0xe0f2fe })
+        );
+        fountainOrb.position.set(0, 6.05, 0);
+
+        fountainGroup.add(
+          fountainDeck, fountainWall, fountainFloor, fountainWater,
+          fountainCrown, fountainOrb
+        );
+        scene.add(fountainGroup);
+        colliders.push({ minX: -11.9, maxX: 11.9, minZ: -11.9, maxZ: 11.9 });
+
+        // B. Gedung Sekolah Internasional Tambahan (STEM/Science, Global Innovation, Language Hall, Student Lounge)
+        createCampusBuilding({
+          x: 138, z: -222, w: 46, h: 17, d: 32,
+          wallHex: 0xf8fafc, roofHex: 0x0f766e, floors: 3,
+          frontSide: "south", pathTarget: -199.6,
+          signText: "INTERNATIONAL STEM & SCIENCE CENTER"
+        });
+        createCampusBuilding({
+          x: -145, z: -222, w: 46, h: 17, d: 32,
+          wallHex: 0xf1f5f9, roofHex: 0x1e3a8a, floors: 3,
+          frontSide: "south", pathTarget: -199.6,
+          signText: "GLOBAL INNOVATION & ROBOTICS HUB"
+        });
+        createCampusBuilding({
+          x: 348, z: 75, w: 44, h: 18, d: 32,
+          wallHex: 0xf8fafc, roofHex: 0x065f46, floors: 3,
+          frontSide: "west", pathTarget: 229.6,
+          signText: "INTERNATIONAL LANGUAGE & DIPLOMACY HALL"
+        });
+        createCampusBuilding({
+          x: -348, z: 120, w: 44, h: 14, d: 32,
+          wallHex: 0xecfdf5, roofHex: 0x047857, floors: 2,
+          frontSide: "east", pathTarget: -229.6,
+          signText: "STUDENT COMMONS & BOTANIC ATRIUM"
+        });
+
+        // C. Lampu Boulevard Estetik di Sisi Luar Trotoar
+        const lampPoleMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.55, roughness: 0.35 });
+        const lampGlowMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+
+        function addBoulevardLamp(lx, lz) {
+          const lg = new THREE.Group();
+          const base = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.4, 0.42, 12), lampPoleMat);
+          base.position.y = 0.21;
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.15, 6.0, 12), lampPoleMat);
+          post.position.y = 3.2;
+          post.castShadow = true;
+          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.36, 14, 14), lampGlowMat);
+          bulb.position.y = 6.35;
+          lg.add(base, post, bulb);
+          lg.position.set(lx, 0, lz);
+          scene.add(lg);
+          colliders.push({ minX: lx - 0.42, maxX: lx + 0.42, minZ: lz - 0.42, maxZ: lz + 0.42 });
+        }
+
+        for (let z = -325; z <= 230; z += 56) {
+          if (Math.abs(z + 105) < 58 || Math.abs(z) < 22 || Math.abs(z - 190) < 22 || Math.abs(z + 288) < 30) continue;
+          addBoulevardLamp(-15.5, z);
+          addBoulevardLamp(15.5, z);
+        }
+
+        // D. Taman Bunga Estetik & Pergola Teduh di Area Terbuka
+        const pergolaMat = new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.72 });
+        const flowerPalette = [0xf43f5e, 0xfbbf24, 0xc084fc, 0x38bdf8];
+
+        function addFlowerGarden(gx, gz, gw, gd) {
+          const turf = new THREE.Mesh(
+            new THREE.BoxGeometry(gw, 0.2, gd),
+            new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.85 })
+          );
+          turf.position.set(gx, 0.1, gz);
+          turf.receiveShadow = true;
+          const edge = new THREE.Mesh(new THREE.BoxGeometry(gw + 0.7, 0.3, gd + 0.7), curbMat);
+          edge.position.set(gx, 0.15, gz);
+          scene.add(edge, turf);
+
+          for (let ix = -1; ix <= 1; ix++) {
+            for (let iz = -1; iz <= 1; iz++) {
+              const fMat = new THREE.MeshStandardMaterial({
+                color: flowerPalette[(Math.abs(ix * 3 + iz)) % flowerPalette.length],
+                roughness: 0.6
+              });
+              const shrub = new THREE.Mesh(new THREE.DodecahedronGeometry(1.05, 0), fMat);
+              shrub.position.set(gx + ix * (gw * 0.26), 0.78, gz + iz * (gd * 0.26));
+              shrub.castShadow = true;
+              scene.add(shrub);
+            }
+          }
+        }
+
+        addFlowerGarden(-82, -182, 20, 14);
+        addFlowerGarden(82, -182, 20, 14);
+        addFlowerGarden(-82, 62, 20, 14);
+        addFlowerGarden(152, 62, 20, 14);
+
+        const pergola = new THREE.Group();
+        [-9.5, 0, 9.5].forEach((px) => {
+          [-3.8, 3.8].forEach((pz) => {
+            const post = new THREE.Mesh(new THREE.BoxGeometry(0.34, 4.1, 0.34), pergolaMat);
+            post.position.set(px, 2.05, pz);
+            post.castShadow = true;
+            pergola.add(post);
+          });
+        });
+        const beamN = new THREE.Mesh(new THREE.BoxGeometry(20.6, 0.32, 0.38), pergolaMat);
+        beamN.position.set(0, 4.1, -3.8);
+        const beamS = beamN.clone();
+        beamS.position.z = 3.8;
+        pergola.add(beamN, beamS);
+        for (let rx = -9.5; rx <= 9.5; rx += 1.6) {
+          const slat = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.22, 10.6), pergolaMat);
+          slat.position.set(rx, 4.34, 0);
+          pergola.add(slat);
+        }
+        pergola.position.set(-72, 0, 115);
+        scene.add(pergola);
+      }
+
+      buildPesantrenWorld();
+
+      // ==================== H. OBJEK 3D ITEM PETUNJUK & POS KUIS 5 MISI ====================
+      const missionObjects = [];
+      const beaconGroup = new THREE.Group();
+      const beaconBeam = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.1, 1.8, 70, 20, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.24, side: THREE.DoubleSide })
+      );
+      beaconBeam.position.y = 35;
+      const beaconRing = new THREE.Mesh(
+        new THREE.RingGeometry(2.2, 3.0, 32),
+        new THREE.MeshBasicMaterial({ color: 0x34d399, side: THREE.DoubleSide })
+      );
+      beaconRing.rotation.x = -Math.PI / 2;
+      beaconRing.position.y = 0.15;
+      beaconGroup.add(beaconBeam, beaconRing);
+      scene.add(beaconGroup);
+
+      MISSIONS_DATA.forEach((m) => {
+        const itemGrp = new THREE.Group();
+        itemGrp.position.set(m.itemPos.x, 1.6, m.itemPos.z);
+        const crystal = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.95, 0),
+          new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.55, roughness: 0.25 })
+        );
+        const halo = new THREE.Mesh(
+          new THREE.TorusGeometry(1.35, 0.08, 10, 28),
+          new THREE.MeshBasicMaterial({ color: 0x34d399 })
+        );
+        halo.rotation.x = Math.PI / 2;
+        itemGrp.add(crystal, halo);
+        scene.add(itemGrp);
+
+        const quizGrp = new THREE.Group();
+        quizGrp.position.set(m.quizPos.x, 0, m.quizPos.z);
+        const pad = new THREE.Mesh(
+          new THREE.CylinderGeometry(2.8, 3.1, 0.22, 28),
+          new THREE.MeshStandardMaterial({ color: 0x065f46, roughness: 0.5 })
+        );
+        pad.position.y = 0.11;
+        const podium = new THREE.Mesh(
+          new THREE.BoxGeometry(1.1, 1.25, 0.9),
+          new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.5 })
+        );
+        podium.position.set(0, 0.72, 0);
+        const bookOrb = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(0.68, 0),
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.5 })
+        );
+        bookOrb.position.set(0, 2.05, 0);
+        quizGrp.add(pad, podium, bookOrb);
+        scene.add(quizGrp);
+
+        missionObjects.push({ mission: m, itemGrp, quizGrp, bookOrb });
+      });
+
+      // ==================== I. AVATAR PEMAIN LOKAL & MULTIPLAYER 50 SISWA ====================
+      let localRig = null;
+
+      function spawnLocalPlayer() {
+        if (localRig) scene.remove(localRig.root);
+        localRig = buildDetailedSantriAvatar({
+          name: state.name,
+          studentClass: state.studentClass,
+          gender: state.gender,
+          skinHex: state.skinHex,
+          uniformId: state.uniformId,
+          headgearId: state.headgearId,
+          propId: state.propId,
+          missionNum: state.completedMissions.filter(Boolean).length,
+          emote: state.emoteText
+        });
+        localRig.root.position.copy(state.playerPos);
+        scene.add(localRig.root);
+      }
+
+      function refreshLocalNameplate() {
+        if (!localRig) return;
+        const doneCount = state.completedMissions.filter(Boolean).length;
+        const activeEmote = Date.now() < state.emoteUntil ? state.emoteText : "";
+        const tex = buildSantriNameplateTexture(state.name, state.studentClass, doneCount, activeEmote);
+        localRig.nameSprite.material.map.dispose();
+        localRig.nameSprite.material.map = tex;
+        localRig.nameSprite.material.needsUpdate = true;
+      }
+
+      function showToast(msg, isGold) {
+        const box = document.getElementById("toast-box");
+        const txt = document.getElementById("toast-text");
+        txt.textContent = msg;
+        txt.className = isGold
+          ? "px-4 py-2 rounded-2xl bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-2xl border border-white"
+          : "px-4 py-2 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow-2xl border border-white/40";
+        box.classList.remove("opacity-0", "-translate-y-3");
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => {
+          box.classList.add("opacity-0", "-translate-y-3");
+        }, 2800);
+      }
+
+      function updateHudObjective() {
+        const doneCount = state.completedMissions.filter(Boolean).length;
+        document.getElementById("hud-score").textContent = state.score;
+        document.getElementById("hud-mission-count").textContent = doneCount;
+
+        if (doneCount >= 5) {
+          document.getElementById("hud-objective-title").textContent = "🎉 Semua 5 Pos Misi Perang Khandaq Tuntas!";
+          document.getElementById("hud-objective-desc").textContent =
+            "Alhamdulillah! Anda bebas menjelajahi seluruh kampus Daarul Mughni Al-Maaliki 1.";
+          document.getElementById("hud-objective-dist").textContent = "Selesai";
+          beaconGroup.visible = false;
+          return;
+        }
+
+        const m = MISSIONS_DATA[state.currentMissionIdx];
+        const target = state.itemCollectedForCurrent ? m.quizPos : m.itemPos;
+        beaconGroup.visible = true;
+        beaconGroup.position.set(target.x, 0, target.z);
+
+        const dist = Math.round(Math.hypot(target.x - state.playerPos.x, target.z - state.playerPos.z));
+        document.getElementById("hud-objective-dist").textContent = `${dist} m`;
+
+        if (!state.itemCollectedForCurrent) {
+          document.getElementById("hud-objective-title").textContent = `Misi ${m.id}/5 (Tahap 1): ${m.itemName}`;
+          document.getElementById("hud-objective-desc").textContent = m.itemHint;
+        } else {
+          document.getElementById("hud-objective-title").textContent = `Misi ${m.id}/5 (Tahap 2): Pos Kuis ${m.zone}`;
+          document.getElementById("hud-objective-desc").textContent = `Menuju Pos Kuis ${m.title} untuk menjawab soal evaluasi`;
+        }
+      }
+
+      function detectCampusZone(x, z) {
+        if (Math.hypot(x, z) < 20) return "Bundaran Air Mancur Kampus";
+        if (x > 110 && z < -195) return "STEM & Science Center";
+        if (x < -118 && z < -195) return "Global Innovation Hub";
+        if (x > 318 && z > 40 && z < 115) return "International Language Hall";
+        if (x < -318 && z > 80 && z < 160) return "Student Commons & Atrium";
+        if (z < -260) return "Gerbang & Aula Selatan";
+        if (z > 245 && Math.abs(x) < 40) return "Masjid Jami'";
+        if (x > 225 && z > 195) return "Zona Parit Khandaq";
+        if (x > 225) return "Gedung Madrasah Timur";
+        if (x < -225 && z > -85) return "Perpus & Tahfidz Barat";
+        if (x < -225) return "Asrama Putri Barat";
+        if (x > 42 && x < 210 && z > 215 && z < 340) return "Lapangan Sepak Bola";
+        if (x > 122 && x < 168 && z > 118 && z < 150) return "Lapangan Bola Voli";
+        if (x > 30 && x < 90 && z > 115 && z < 152) return "Lapangan Bola Basket";
+        if (x > 82 && x < 118 && z > 44 && z < 66) return "Lapangan Badminton";
+        if (x < -80 && x > -150 && z > 78 && z < 125) return "Kolam Renang Santri";
+        if (x < -45 && z > 215) return "Asrama Putra & Math'am";
+        if (Math.abs(x) < 50 && z > -155 && z < -55) return "Lapangan Upacara";
+        return "Alun-Alun Utama";
+      }
+
+      // ==================== J. SISTEM KUIS INTERAKTIF & SERTIFIKAT ====================
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function openMissionQuiz(missionIdx) {
+        const mission = MISSIONS_DATA[missionIdx];
+        state.activeQuiz = {
+          missionIdx,
+          qIdx: 0,
+          answered: false
+        };
+        document.getElementById("quiz-modal").classList.remove("hidden");
+        document.getElementById("quiz-modal").classList.add("flex");
+        renderCurrentQuestion();
+      }
+
+      function renderCurrentQuestion() {
+        const { missionIdx, qIdx } = state.activeQuiz;
+        const mission = MISSIONS_DATA[missionIdx];
+        const qObj = mission.questions[qIdx];
+        state.activeQuiz.answered = false;
+
+        document.getElementById("quiz-mission-badge").textContent =
+          `POS MISI ${mission.id}/5 • PERTANYAAN ${qIdx + 1}/${mission.questions.length}`;
+        document.getElementById("quiz-mission-title").textContent = mission.title;
+        document.getElementById("quiz-question-text").textContent = qObj.q;
+
+        const fbBox = document.getElementById("quiz-feedback-box");
+        fbBox.classList.add("hidden");
+
+        const optList = document.getElementById("quiz-options-list");
+        optList.innerHTML = "";
+        const shuffled = shuffleArray(qObj.options);
+        const letters = ["A", "B", "C", "D"];
+
+        shuffled.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className =
+            "w-full text-left p-3.5 rounded-2xl bg-slate-900/90 hover:bg-emerald-900/60 border border-emerald-500/30 text-xs sm:text-sm font-semibold text-white transition flex items-start gap-3";
+          btn.innerHTML = `<span class="px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 font-black shrink-0">${letters[idx]}</span><span>${opt.text}</span>`;
+          btn.onclick = () => handleAnswerSelection(btn, opt.isCorrect, qObj.explanation);
+          optList.appendChild(btn);
+        });
+      }
+
+      function handleAnswerSelection(clickedBtn, isCorrect, explanation) {
+        if (!state.activeQuiz || state.activeQuiz.answered) return;
+        state.activeQuiz.answered = true;
+
+        const fbBox = document.getElementById("quiz-feedback-box");
+        const fbTitle = document.getElementById("quiz-feedback-title");
+        const fbExp = document.getElementById("quiz-feedback-explanation");
+
+        fbBox.classList.remove("hidden");
+        if (isCorrect) {
+          SoundEffects.correct();
+          state.score += 100;
+          state.correctAnswers += 1;
+          clickedBtn.className =
+            "w-full text-left p-3.5 rounded-2xl bg-emerald-600/40 border-2 border-emerald-400 text-xs sm:text-sm font-bold text-white flex items-start gap-3";
+          fbBox.className = "mt-4 p-4 rounded-2xl border border-emerald-400/50 bg-emerald-950/80";
+          fbTitle.className = "text-sm font-black mb-1 text-emerald-300";
+          fbTitle.textContent = "✅ Jawaban Tepat! (+100 Poin)";
+        } else {
+          SoundEffects.wrong();
+          clickedBtn.className =
+            "w-full text-left p-3.5 rounded-2xl bg-rose-600/35 border-2 border-rose-400 text-xs sm:text-sm font-bold text-white flex items-start gap-3";
+          fbBox.className = "mt-4 p-4 rounded-2xl border border-rose-400/50 bg-rose-950/75";
+          fbTitle.className = "text-sm font-black mb-1 text-rose-300";
+          fbTitle.textContent = "💡 Belum Tepat — Simak Pembahasannya:";
+        }
+        fbExp.textContent = explanation;
+        updateHudObjective();
+      }
+
+      document.getElementById("btn-quiz-next").onclick = () => {
+        if (!state.activeQuiz) return;
+        const { missionIdx, qIdx } = state.activeQuiz;
+        const mission = MISSIONS_DATA[missionIdx];
+        if (qIdx + 1 < mission.questions.length) {
+          state.activeQuiz.qIdx += 1;
+          renderCurrentQuestion();
+        } else {
+          document.getElementById("quiz-modal").classList.add("hidden");
+          document.getElementById("quiz-modal").classList.remove("flex");
+          state.activeQuiz = null;
+          state.completedMissions[missionIdx] = true;
+          state.itemCollectedForCurrent = false;
+          SoundEffects.missionDone();
+          refreshLocalNameplate();
+          syncPlayerBroadcast();
+
+          const nextIdx = state.completedMissions.findIndex((done) => !done);
+          if (nextIdx !== -1) {
+            state.currentMissionIdx = nextIdx;
+            showToast(`🎉 ${mission.title} Tuntas! Lanjut ke Misi ${nextIdx + 1}/5`, true);
+          } else {
+            state.currentMissionIdx = 4;
+            state.finishedAll = true;
+            showCompletionCertificate();
+          }
+          updateHudObjective();
+        }
+      };
+
+      function showCompletionCertificate() {
+        const nilaiAkhir = Math.min(100, Math.round((state.correctAnswers / 11) * 100));
+        document.getElementById("cert-name").textContent = state.name;
+        document.getElementById("cert-class").textContent = state.studentClass;
+        document.getElementById("cert-correct").textContent = `${state.correctAnswers} / 11 Soal Benar`;
+        document.getElementById("cert-time").textContent = new Date().toLocaleString("id-ID", {
+          dateStyle: "medium",
+          timeStyle: "short"
+        }) + " WIB";
+        document.getElementById("cert-score").textContent = `${nilaiAkhir} / 100 (${state.score} Poin)`;
+        document.getElementById("certificate-modal").classList.remove("hidden");
+        document.getElementById("certificate-modal").classList.add("flex");
+      }
+
+      document.getElementById("btn-cert-explore").onclick = () => {
+        document.getElementById("certificate-modal").classList.add("hidden");
+        document.getElementById("certificate-modal").classList.remove("flex");
+      };
+      document.getElementById("btn-cert-leaderboard").onclick = () => {
+        document.getElementById("certificate-modal").classList.add("hidden");
+        document.getElementById("certificate-modal").classList.remove("flex");
+        openLeaderboardModal();
+      };
+
+      // ==================== K. INTERAKSI OBJEK MISI DI DUNIA 3D ====================
+      const actionPromptBtn = document.getElementById("action-prompt");
+      let currentNearbyAction = null;
+
+      function checkNearbyInteraction() {
+        if (!state.started || state.activeQuiz || state.finishedAll) {
+          actionPromptBtn.classList.add("hidden");
+          currentNearbyAction = null;
+          return;
+        }
+        const m = MISSIONS_DATA[state.currentMissionIdx];
+        if (!state.itemCollectedForCurrent) {
+          const d = Math.hypot(state.playerPos.x - m.itemPos.x, state.playerPos.z - m.itemPos.z);
+          if (d < 7.5) {
+            currentNearbyAction = { type: "item", missionIdx: state.currentMissionIdx };
+            actionPromptBtn.textContent = `✨ Ambil ${m.itemName} (E / Ketuk)`;
+            actionPromptBtn.classList.remove("hidden");
+            return;
+          }
+        } else {
+          const d = Math.hypot(state.playerPos.x - m.quizPos.x, state.playerPos.z - m.quizPos.z);
+          if (d < 8.5) {
+            currentNearbyAction = { type: "quiz", missionIdx: state.currentMissionIdx };
+            actionPromptBtn.textContent = `📖 Buka Pos Kuis Misi ${m.id}/5 (E / Ketuk)`;
+            actionPromptBtn.classList.remove("hidden");
+            return;
+          }
+        }
+        currentNearbyAction = null;
+        actionPromptBtn.classList.add("hidden");
+      }
+
+      function executeNearbyAction() {
+        if (!currentNearbyAction) return;
+        const m = MISSIONS_DATA[currentNearbyAction.missionIdx];
+        if (currentNearbyAction.type === "item") {
+          state.itemCollectedForCurrent = true;
+          state.score += 50;
+          SoundEffects.collect();
+          showToast(`📜 ${m.itemName} ditemukan! Menuju Pos Kuis Misi ${m.id}.`, true);
+          updateHudObjective();
+          syncPlayerBroadcast();
+        } else if (currentNearbyAction.type === "quiz") {
+          openMissionQuiz(currentNearbyAction.missionIdx);
+        }
+      }
+
+      actionPromptBtn.onclick = executeNearbyAction;
+
+      // ==================== L. MULTIPLAYER REAL-TIME 50 SISWA ====================
+      const CHANNEL_NAME = "daarul_mughni_khandaq_50p_v1";
+      let broadcastChannel = null;
+      try {
+        if ("BroadcastChannel" in window) {
+          broadcastChannel = new BroadcastChannel(CHANNEL_NAME);
+          broadcastChannel.onmessage = (ev) => {
+            if (ev.data && ev.data.type === "player_state" && ev.data.payload.id !== state.localId) {
+              upsertRemotePlayer(ev.data.payload);
+            }
+          };
+        }
+      } catch (e) {}
+
+      function upsertRemotePlayer(data) {
+        if (!data || !data.id || data.id === state.localId) return;
+        let entry = state.remotePlayers.get(data.id);
+        if (!entry) {
+          if (state.remotePlayers.size >= 49) return;
+          const rig = buildDetailedSantriAvatar({
+            name: data.name,
+            studentClass: data.studentClass,
+            gender: data.gender || "putra",
+            skinHex: data.skinHex || SKIN_TONES[1].hex,
+            uniformId: data.uniformId || "koko_sarung",
+            headgearId: data.headgearId || "peci_hitam",
+            propId: data.propId || "kitab",
+            missionNum: data.missionNum || 0,
+            emote: data.emote || ""
+          });
+          scene.add(rig.root);
+          entry = {
+            rig,
+            data,
+            targetPos: new THREE.Vector3(data.x || 0, data.y || 0, data.z || -200),
+            targetYaw: data.yaw || 0,
+            lastSeen: Date.now()
+          };
+          state.remotePlayers.set(data.id, entry);
+        } else {
+          entry.targetPos.set(data.x || 0, data.y || 0, data.z || -200);
+          entry.targetYaw = data.yaw || 0;
+          entry.lastSeen = Date.now();
+          if (entry.data.missionNum !== data.missionNum || entry.data.emote !== data.emote) {
+            const tex = buildSantriNameplateTexture(data.name, data.studentClass, data.missionNum || 0, data.emote || "");
+            entry.rig.nameSprite.material.map.dispose();
+            entry.rig.nameSprite.material.map = tex;
+            entry.rig.nameSprite.material.needsUpdate = true;
+          }
+          entry.data = data;
+        }
+      }
+
+      function syncPlayerBroadcast() {
+        if (!state.started) return;
+        const payload = {
+          id: state.localId,
+          name: state.name,
+          studentClass: state.studentClass,
+          gender: state.gender,
+          skinHex: state.skinHex,
+          uniformId: state.uniformId,
+          headgearId: state.headgearId,
+          propId: state.propId,
+          x: Number(state.playerPos.x.toFixed(2)),
+          y: Number(state.playerPos.y.toFixed(2)),
+          z: Number(state.playerPos.z.toFixed(2)),
+          yaw: Number(state.playerYaw.toFixed(2)),
+          score: state.score,
+          missionNum: state.completedMissions.filter(Boolean).length,
+          emote: Date.now() < state.emoteUntil ? state.emoteText : "",
+          ts: Date.now()
+        };
+        if (broadcastChannel) {
+          try { broadcastChannel.postMessage({ type: "player_state", payload }); } catch (e) {}
+        }
+        try {
+          const storeKey = "dm_khandaq_roster";
+          const roster = JSON.parse(localStorage.getItem(storeKey) || "{}");
+          roster[state.localId] = payload;
+          const now = Date.now();
+          Object.keys(roster).forEach((k) => {
+            if (now - roster[k].ts > 20000) delete roster[k];
+            else if (k !== state.localId) upsertRemotePlayer(roster[k]);
+          });
+          localStorage.setItem(storeKey, JSON.stringify(roster));
+        } catch (e) {}
+      }
+
+      function openLeaderboardModal() {
+        const list = document.getElementById("leaderboard-list");
+        list.innerHTML = "";
+        const entries = [
+          {
+            name: `${state.name} (Anda)`,
+            studentClass: state.studentClass,
+            score: state.score,
+            missionNum: state.completedMissions.filter(Boolean).length,
+            isSelf: true
+          }
+        ];
+        state.remotePlayers.forEach((rp) => {
+          entries.push({
+            name: rp.data.name,
+            studentClass: rp.data.studentClass,
+            score: rp.data.score || 0,
+            missionNum: rp.data.missionNum || 0,
+            isSelf: false
+          });
+        });
+        entries.sort((a, b) => b.score - a.score || b.missionNum - a.missionNum);
+
+        entries.forEach((item, idx) => {
+          const row = document.createElement("div");
+          row.className = `p-3 rounded-2xl flex items-center justify-between border ${
+            item.isSelf ? "bg-emerald-800/60 border-amber-400" : "bg-slate-900/75 border-emerald-500/20"
+          }`;
+          row.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-7 h-7 rounded-lg bg-slate-950 text-amber-300 font-black text-xs flex items-center justify-center shrink-0">#${idx + 1}</span>
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-extrabold text-white truncate">${item.name}</p>
+                <p class="text-[11px] text-emerald-300 font-semibold">${item.studentClass} • Misi ${item.missionNum}/5</p>
+              </div>
+            </div>
+            <span class="text-sm font-black text-amber-300 shrink-0">${item.score} pts</span>
+          `;
+          list.appendChild(row);
+        });
+
+        document.getElementById("leaderboard-modal").classList.remove("hidden");
+        document.getElementById("leaderboard-modal").classList.add("flex");
+      }
+
+      document.getElementById("btn-leaderboard").onclick = openLeaderboardModal;
+      document.getElementById("btn-close-leaderboard").onclick = () => {
+        document.getElementById("leaderboard-modal").classList.add("hidden");
+        document.getElementById("leaderboard-modal").classList.remove("flex");
+      };
+
+      // ==================== M. KONTROL KEYBOARD, JOYSTICK VIRTUAL, KAMERA & FULLSCREEN ====================
+      window.addEventListener("keydown", (e) => {
+        const k = e.key.toLowerCase();
+        state.keys[k] = true;
+        if (k === "shift") state.isSprint = true;
+        if ((k === " " || e.code === "Space") && state.started && !state.activeQuiz && state.isGrounded) {
+          state.velY = 12.5;
+          state.isGrounded = false;
+          SoundEffects.jump();
+        }
+        if ((k === "e" || k === "enter") && state.started && !state.activeQuiz) {
+          executeNearbyAction();
+        }
+        if (state.activeQuiz && !state.activeQuiz.answered && ["1", "2", "3", "4"].includes(k)) {
+          const btns = document.querySelectorAll("#quiz-options-list button");
+          const idx = Number(k) - 1;
+          if (btns[idx]) btns[idx].click();
+        }
+      });
+
+      window.addEventListener("keyup", (e) => {
+        const k = e.key.toLowerCase();
+        state.keys[k] = false;
+        if (k === "shift") state.isSprint = false;
+      });
+
+      const joyBase = document.getElementById("joystick-base");
+      const joyKnob = document.getElementById("joystick-knob");
+      let joyActive = false;
+      let joyPointerId = null;
+
+      function updateJoystickFromClient(clientX, clientY) {
+        const rect = joyBase.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxR = rect.width * 0.36;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) {
+          dx = (dx / dist) * maxR;
+          dy = (dy / dist) * maxR;
+        }
+        joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        state.joystickVec.x = dx / maxR;
+        state.joystickVec.y = dy / maxR;
+      }
+
+      function resetJoystick() {
+        joyActive = false;
+        joyPointerId = null;
+        joyKnob.style.transform = "translate(0px, 0px)";
+        state.joystickVec.x = 0;
+        state.joystickVec.y = 0;
+      }
+
+      joyBase.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        joyActive = true;
+        joyPointerId = e.pointerId;
+        joyBase.setPointerCapture(e.pointerId);
+        updateJoystickFromClient(e.clientX, e.clientY);
+      });
+      joyBase.addEventListener("pointermove", (e) => {
+        if (!joyActive || e.pointerId !== joyPointerId) return;
+        updateJoystickFromClient(e.clientX, e.clientY);
+      });
+      joyBase.addEventListener("pointerup", (e) => {
+        if (e.pointerId === joyPointerId) resetJoystick();
+      });
+      joyBase.addEventListener("pointercancel", resetJoystick);
+
+      let camDragging = false;
+      let camLastX = 0;
+      let camLastY = 0;
+
+      canvas.addEventListener("pointerdown", (e) => {
+        camDragging = true;
+        camLastX = e.clientX;
+        camLastY = e.clientY;
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!camDragging || !state.started) return;
+        const dx = e.clientX - camLastX;
+        const dy = e.clientY - camLastY;
+        camLastX = e.clientX;
+        camLastY = e.clientY;
+        state.cameraYaw -= dx * 0.0065;
+        state.cameraPitch = Math.max(0.1, Math.min(0.85, state.cameraPitch + dy * 0.005));
+      });
+      window.addEventListener("pointerup", () => {
+        camDragging = false;
+      });
+      canvas.addEventListener("wheel", (e) => {
+        state.cameraDist = Math.max(5.5, Math.min(26, state.cameraDist + e.deltaY * 0.01));
+      }, { passive: true });
+
+      const btnSprint = document.getElementById("btn-mobile-sprint");
+      btnSprint.onclick = () => {
+        state.isSprint = !state.isSprint;
+        btnSprint.classList.toggle("bg-amber-400", state.isSprint);
+        btnSprint.classList.toggle("text-slate-950", state.isSprint);
+        showToast(state.isSprint ? "⚡ Mode Lari Cepat Aktif" : "🚶 Mode Jalan Santai");
+      };
+
+      document.getElementById("btn-mobile-jump").onclick = () => {
+        if (state.isGrounded) {
+          state.velY = 12.5;
+          state.isGrounded = false;
+          SoundEffects.jump();
+        }
+      };
+
+      document.getElementById("btn-toggle-joystick").onclick = () => {
+        const jc = document.getElementById("joystick-container");
+        jc.classList.toggle("hidden");
+      };
+
+      document.getElementById("btn-audio").onclick = (e) => {
+        SoundEffects.muted = !SoundEffects.muted;
+        e.currentTarget.textContent = SoundEffects.muted ? "🔇 Bisu" : "🔊 Suara";
+      };
+
+      const btnFullscreen = document.getElementById("btn-fullscreen");
+      btnFullscreen.onclick = () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {
+            showToast("Browser membatasi layar penuh pada jendela ini.");
+          });
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      };
+      document.addEventListener("fullscreenchange", () => {
+        btnFullscreen.textContent = document.fullscreenElement ? "🗗 Keluar Layar Penuh" : "⛶ Layar Penuh";
+      });
+
+      document.querySelectorAll(".emote-btn").forEach((btn) => {
+        btn.onclick = () => {
+          state.emoteText = btn.getAttribute("data-emote");
+          state.emoteUntil = Date.now() + 4500;
+          refreshLocalNameplate();
+          syncPlayerBroadcast();
+        };
+      });
+
+      btnEnterWorld.onclick = () => {
+        if (btnEnterWorld.disabled) return;
+        SoundEffects.ensure();
+        state.started = true;
+        document.getElementById("lobby-overlay").classList.add("hidden");
+        document.getElementById("game-hud").classList.remove("hidden");
+
+        const initials = state.name
+          .split(" ")
+          .map((w) => w[0])
+          .join("")
+          .slice(0, 2)
+          .toUpperCase();
+        document.getElementById("hud-avatar-badge").textContent = initials || "DM";
+        document.getElementById("hud-player-name").textContent = state.name;
+        document.getElementById("hud-player-class").textContent = state.studentClass;
+
+        spawnLocalPlayer();
+        updateHudObjective();
+        syncPlayerBroadcast();
+        showToast(`Selamat datang di Kampus Daarul Mughni 1, ${state.name}!`);
+      };
+
+      // ==================== N. RADAR MINIMAP 2D (SKALA 1000 x 1000 M) ====================
+      const minimapCanvas = document.getElementById("minimap-canvas");
+      const mCtx = minimapCanvas.getContext("2d");
+
+      function renderRadarMinimap() {
+        const w = minimapCanvas.width;
+        const h = minimapCanvas.height;
+        mCtx.clearRect(0, 0, w, h);
+
+        mCtx.fillStyle = "#062319";
+        mCtx.fillRect(0, 0, w, h);
+
+        const toMapX = (wx) => ((wx + 500) / 1000) * w;
+        const toMapY = (wz) => ((500 - wz) / 1000) * h;
+
+        // Gambar Lapangan Upacara & Lapangan Olahraga di Minimap
+        mCtx.fillStyle = "rgba(226, 232, 240, 0.25)";
+        mCtx.fillRect(toMapX(-46), toMapY(-59), (92 / 1000) * w, (92 / 1000) * h);
+        mCtx.fillStyle = "rgba(22, 163, 74, 0.45)";
+        mCtx.fillRect(toMapX(54), toMapY(321), (144 / 1000) * w, (92 / 1000) * h);
+
+        // Gambar Jaringan Jalan Grid Presisi
+        mCtx.strokeStyle = "rgba(148, 163, 184, 0.5)";
+        mCtx.lineWidth = 1.8;
+        mCtx.beginPath();
+        mCtx.moveTo(toMapX(-450), toMapY(-355));
+        mCtx.lineTo(toMapX(450), toMapY(-355));
+        mCtx.moveTo(toMapX(0), toMapY(-355));
+        mCtx.lineTo(toMapX(0), toMapY(260));
+        mCtx.moveTo(toMapX(-220), toMapY(-355));
+        mCtx.lineTo(toMapX(-220), toMapY(360));
+        mCtx.moveTo(toMapX(220), toMapY(-355));
+        mCtx.lineTo(toMapX(220), toMapY(360));
+        mCtx.moveTo(toMapX(-220), toMapY(0));
+        mCtx.lineTo(toMapX(220), toMapY(0));
+        mCtx.moveTo(toMapX(-220), toMapY(190));
+        mCtx.lineTo(toMapX(220), toMapY(190));
+        mCtx.moveTo(toMapX(-220), toMapY(360));
+        mCtx.lineTo(toMapX(220), toMapY(360));
+        mCtx.stroke();
+
+        const doneCount = state.completedMissions.filter(Boolean).length;
+        if (doneCount < 5) {
+          const m = MISSIONS_DATA[state.currentMissionIdx];
+          const t = state.itemCollectedForCurrent ? m.quizPos : m.itemPos;
+          mCtx.fillStyle = "#fbbf24";
+          mCtx.beginPath();
+          mCtx.arc(toMapX(t.x), toMapY(t.z), 4.5, 0, Math.PI * 2);
+          mCtx.fill();
+        }
+
+        mCtx.fillStyle = "#38bdf8";
+        state.remotePlayers.forEach((rp) => {
+          mCtx.beginPath();
+          mCtx.arc(toMapX(rp.targetPos.x), toMapY(rp.targetPos.z), 2.5, 0, Math.PI * 2);
+          mCtx.fill();
+        });
+
+        const px = toMapX(state.playerPos.x);
+        const py = toMapY(state.playerPos.z);
+        mCtx.fillStyle = "#34d399";
+        mCtx.beginPath();
+        mCtx.arc(px, py, 3.8, 0, Math.PI * 2);
+        mCtx.fill();
+        mCtx.strokeStyle = "#ffffff";
+        mCtx.lineWidth = 1.5;
+        mCtx.stroke();
+
+        mCtx.beginPath();
+        mCtx.moveTo(px, py);
+        mCtx.lineTo(px + Math.sin(state.playerYaw) * 8, py - Math.cos(state.playerYaw) * 8);
+        mCtx.stroke();
+      }
+
+      // ==================== O. FISIKA TABRAKAN & LOOP ANIMASI UTAMA ====================
+      function canMoveTo(nx, nz) {
+        if (nx < -475 || nx > 475 || nz < -475 || nz > 475) return false;
+        const r = 0.52;
+        for (let i = 0; i < colliders.length; i++) {
+          const c = colliders[i];
+          if (nx + r > c.minX && nx - r < c.maxX && nz + r > c.minZ && nz - r < c.maxZ) {
+            return false;
+          }
+        }
+        return true;
+      }
+
+      let lastTime = performance.now();
+      let lastSyncTime = 0;
+      let stepTimer = 0;
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        if (!state.started) {
+          const rect = previewCanvas.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            previewRenderer.setSize(rect.width, rect.height, false);
+            previewCamera.aspect = rect.width / rect.height;
+            previewCamera.updateProjectionMatrix();
+          }
+          if (!previewDragging) previewYaw += dt * 0.55;
+          if (previewRig) previewRig.root.rotation.y = previewYaw;
+          previewRenderer.render(previewScene, previewCamera);
+          return;
+        }
+
+        if (wavingFlagMesh && flagBasePositions) {
+          const posAttr = wavingFlagMesh.geometry.attributes.position;
+          const t = now * 0.0055;
+          for (let i = 0; i < posAttr.count; i++) {
+            const bx = flagBasePositions[i * 3];
+            const by = flagBasePositions[i * 3 + 1];
+            const ratio = bx / 6.4;
+            const waveZ = Math.sin(bx * 1.15 - t) * 0.42 * ratio + Math.cos(by * 1.2 - t * 0.8) * 0.12 * ratio;
+            posAttr.setZ(i, waveZ);
+          }
+          posAttr.needsUpdate = true;
+          wavingFlagMesh.geometry.computeVertexNormals();
+        }
+
+        beaconRing.scale.setScalar(1 + Math.sin(now * 0.005) * 0.14);
+        missionObjects.forEach((mo, idx) => {
+          const isCurrent = idx === state.currentMissionIdx && !state.finishedAll;
+          const showItem = isCurrent && !state.itemCollectedForCurrent;
+          mo.itemGrp.visible = showItem;
+          if (showItem) {
+            mo.itemGrp.rotation.y += dt * 2.1;
+            mo.itemGrp.position.y = 1.6 + Math.sin(now * 0.004) * 0.25;
+          }
+          mo.bookOrb.rotation.y -= dt * 1.6;
+          mo.bookOrb.position.y = 2.05 + Math.cos(now * 0.0035) * 0.2;
+        });
+
+        if (state.keys["q"]) state.cameraYaw += dt * 2.0;
+        if (state.keys["e"] && !currentNearbyAction) state.cameraYaw -= dt * 2.0;
+
+        let forwardInput = 0;
+        let rightInput = 0;
+        if (!state.activeQuiz) {
+          if (state.keys["w"] || state.keys["arrowup"]) forwardInput += 1;
+          if (state.keys["s"] || state.keys["arrowdown"]) forwardInput -= 1;
+          if (state.keys["d"] || state.keys["arrowright"]) rightInput += 1;
+          if (state.keys["a"] || state.keys["arrowleft"]) rightInput -= 1;
+
+          if (Math.hypot(state.joystickVec.x, state.joystickVec.y) > 0.08) {
+            rightInput += state.joystickVec.x;
+            forwardInput -= state.joystickVec.y;
+          }
+        }
+
+        const moveMag = Math.min(1, Math.hypot(forwardInput, rightInput));
+        if (moveMag > 0.05) {
+          const angleCam = Math.atan2(-rightInput, forwardInput) + state.cameraYaw;
+          const speed = (state.isSprint ? 28 : 14) * moveMag;
+          const vx = Math.sin(angleCam) * speed * dt;
+          const vz = Math.cos(angleCam) * speed * dt;
+
+          if (canMoveTo(state.playerPos.x + vx, state.playerPos.z)) state.playerPos.x += vx;
+          if (canMoveTo(state.playerPos.x, state.playerPos.z + vz)) state.playerPos.z += vz;
+
+          let diffYaw = angleCam - state.playerYaw;
+          while (diffYaw > Math.PI) diffYaw -= Math.PI * 2;
+          while (diffYaw < -Math.PI) diffYaw += Math.PI * 2;
+          state.playerYaw += diffYaw * Math.min(1, dt * 12);
+
+          state.walkCycle += dt * (state.isSprint ? 16 : 10.5);
+          stepTimer += dt * (state.isSprint ? 1.7 : 1.0);
+          if (stepTimer > 0.42 && state.isGrounded) {
+            stepTimer = 0;
+            SoundEffects.step();
+          }
+        }
+
+        if (!state.isGrounded) {
+          state.velY -= 32 * dt;
+          state.playerPos.y += state.velY * dt;
+          if (state.playerPos.y <= 0) {
+            state.playerPos.y = 0;
+            state.velY = 0;
+            state.isGrounded = true;
+          }
+        }
+
+        if (localRig) {
+          localRig.root.position.copy(state.playerPos);
+          localRig.root.rotation.y = state.playerYaw;
+          applyAvatarPose(localRig, state.walkCycle, moveMag, state.isGrounded);
+        }
+
+        state.remotePlayers.forEach((rp, id) => {
+          if (now - rp.lastSeen > 22000) {
+            scene.remove(rp.rig.root);
+            state.remotePlayers.delete(id);
+            return;
+          }
+          const distMove = rp.rig.root.position.distanceTo(rp.targetPos);
+          rp.rig.root.position.lerp(rp.targetPos, Math.min(1, dt * 10));
+          rp.rig.root.rotation.y = rp.targetYaw;
+          applyAvatarPose(rp.rig, now * 0.01, distMove > 0.05 ? 0.8 : 0, true);
+        });
+
+        const camOffsetX = Math.sin(state.cameraYaw) * Math.cos(state.cameraPitch) * state.cameraDist;
+        const camOffsetY = Math.sin(state.cameraPitch) * state.cameraDist + 2.1;
+        const camOffsetZ = Math.cos(state.cameraYaw) * Math.cos(state.cameraPitch) * state.cameraDist;
+
+        const desiredCamPos = new THREE.Vector3(
+          state.playerPos.x - camOffsetX,
+          Math.max(1.2, state.playerPos.y + camOffsetY),
+          state.playerPos.z - camOffsetZ
+        );
+        camera.position.lerp(desiredCamPos, Math.min(1, dt * 10));
+        camera.lookAt(state.playerPos.x, state.playerPos.y + 1.9, state.playerPos.z);
+
+        updateHudObjective();
+        checkNearbyInteraction();
+        renderRadarMinimap();
+
+        document.getElementById("hud-zone-label").textContent = detectCampusZone(state.playerPos.x, state.playerPos.z);
+        document.getElementById("hud-coords").textContent = `${Math.round(state.playerPos.x)}, ${Math.round(state.playerPos.z)}`;
+        document.getElementById("hud-online-count").textContent = Math.min(50, state.remotePlayers.size + 1);
+
+        if (now - lastSyncTime > 450) {
+          lastSyncTime = now;
+          syncPlayerBroadcast();
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
